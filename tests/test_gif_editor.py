@@ -69,7 +69,7 @@ class TestGifEditor(unittest.TestCase):
             "GIF",
             save_all=True,
             append_images=frames[1:],
-            duration=120,
+            duration=[50, 120, 200],
             loop=0,
         )
         buf.seek(0)
@@ -83,8 +83,20 @@ class TestGifEditor(unittest.TestCase):
         reopened = Image.open(out)
         self.assertEqual(reopened.n_frames, 3)
         self.assertEqual(reopened.size, (20, 20))
-        self.assertEqual(reopened.info.get("duration"), 120)
         self.assertEqual(reopened.info.get("loop"), 0)
+        for index, duration in enumerate((50, 120, 200)):
+            reopened.seek(index)
+            self.assertEqual(reopened.info.get("duration"), duration)
+
+        with Image.open(gif.image_bytes) as reopened:
+            reopened.seek(2)
+            self.assertEqual(reopened.info.get("duration"), 200)
+
+        with BytesIO() as override:
+            gif.save(override, duration=90)
+            with Image.open(override) as reopened:
+                reopened.seek(2)
+                self.assertEqual(reopened.info.get("duration"), 90)
 
     def test_image_bytes(self) -> None:
         """Tests image_bytes property."""

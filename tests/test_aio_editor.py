@@ -2,6 +2,8 @@
 
 import unittest
 from io import BytesIO
+from threading import get_ident
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -34,6 +36,22 @@ class TestAioEditor(unittest.IsolatedAsyncioTestCase):
         self.aio.ellipse((25, 25), 10, 10, fill="blue")
         editor = await self.aio.execute()
         self.assertIsInstance(editor, Editor)
+
+    async def test_execute_decodes_source_in_worker(self) -> None:
+        """Execute opens the source off the event-loop thread."""
+        loop_thread = get_ident()
+        open_image = Image.open
+
+        def open_off_loop(*args, **kwargs):
+            self.assertNotEqual(get_ident(), loop_thread)
+            return open_image(*args, **kwargs)
+
+        with BytesIO(Editor(self.canvas).to_bytes()) as source:
+            aio = AioEditor(source)
+            aio.resize((10, 20))
+            with patch.object(Image, "open", open_off_loop):
+                result = await aio.execute()
+            self.assertEqual(result.image.size, (10, 20))
 
     def test_getattr_invalid(self) -> None:
         """Test __getattr__ with non-existent method."""

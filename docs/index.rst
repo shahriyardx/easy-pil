@@ -18,6 +18,7 @@ Getting Started
 Using this for the first time? Here are some links to help you get started.
 
 - First steps :doc:`/pages/intro`
+- `Documentation index for coding assistants <llms.txt>`_
 - In a discord bot :doc:`pages/discordbot`
 - How to use it in async way :doc:`pages/aio`
 - Searching for something :ref:`search` and :ref:`genindex`

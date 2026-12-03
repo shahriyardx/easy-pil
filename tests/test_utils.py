@@ -1,8 +1,12 @@
 """Tests for utils."""
 
 import unittest
+from threading import get_ident
+from unittest.mock import patch
 
 import aiohttp
+from aiohttp import web
+from aiohttp.test_utils import TestServer
 from PIL import Image
 
 from easy_pil import AioEditor, Canvas, Editor, load_image, load_image_async
@@ -54,6 +58,28 @@ class TestUtils(unittest.IsolatedAsyncioTestCase):
         except (OSError, aiohttp.ClientError):
             self.skipTest("network unavailable")
         assert isinstance(img, Image.Image)
+
+    async def test_load_image_async_decodes_in_worker(self) -> None:
+        """Decode the network response off the event-loop thread."""
+        png = Editor(Canvas((4, 3), color="red")).to_bytes()
+        loop_thread = get_ident()
+        convert = Image.Image.convert
+
+        async def serve_image(request: web.Request) -> web.Response:
+            return web.Response(body=png, content_type="image/png")
+
+        def convert_off_loop(image: Image.Image, mode: str) -> Image.Image:
+            self.assertNotEqual(get_ident(), loop_thread)
+            return convert(image, mode)
+
+        app = web.Application()
+        app.router.add_get("/image.png", serve_image)
+        async with TestServer(app) as server:
+            with patch.object(Image.Image, "convert", convert_off_loop):
+                with await load_image_async(
+                    str(server.make_url("/image.png"))
+                ) as image:
+                    self.assertEqual(image.getpixel((0, 0)), (255, 0, 0, 255))
 
     async def test_run_in_executor(self) -> None:
         """Test run_in_executor utility."""

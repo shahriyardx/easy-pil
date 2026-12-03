@@ -39,6 +39,25 @@ jobs:
       - name: Ruff format
         run: uv run ruff format --check .
 
+      - name: Build documentation
+        run: |
+          uv run --locked --group docs sphinx-build -W -b html docs "$RUNNER_TEMP/easy-pil-docs"
+          cmp docs/llms.txt "$RUNNER_TEMP/easy-pil-docs/llms.txt"
+          cmp README.md "$RUNNER_TEMP/easy-pil-docs/README.md"
+
+      - name: Smoke test the installed wheel
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/easy-pil-dist"
+          uv run --isolated --no-project --with "$RUNNER_TEMP"/easy-pil-dist/*.whl python -I - <<'PY'
+          from importlib.resources import files
+
+          from easy_pil import Font
+
+          assert files("easy_pil").joinpath("py.typed").is_file()
+          for font in (Font.poppins(), Font.montserrat(), Font.caveat()):
+              assert font.getbbox("Easy PIL")
+          PY
+
   test:
     runs-on: ubuntu-latest
     strategy:

@@ -1,0 +1,28 @@
+# Easy PIL
+
+> Easy PIL is a Python 3.11+ library built on Pillow for editing images, drawing text and shapes, applying effects, and editing GIFs. Install it with `pip install easy-pil` and import it as `easy_pil`.
+
+Use `Editor.open(path)` for local images, `Editor.from_url(url)` for remote images, and `Editor(Canvas(...))` to start from a blank image. Editing methods on `Editor` generally mutate it and return it for chaining. Use `save(path)` to write a file or `to_bytes(fmt="PNG")` to get encoded bytes. `AioEditor` and `GifEditor` queue calls and return `None` from the queued methods.
+
+## Getting started
+
+- [Quickstart and recipes](README.md): Markdown with runnable examples for creating an image, applying effects, and editing GIFs.
+- [Installation and basic usage](pages/intro.html): Python requirements and the first image example.
+
+## API reference
+
+- [Editor](easy_pil/easy_pil.editor.html): Image input and output, transforms, drawing, compositing, and text layout.
+- [Canvas](easy_pil/easy_pil.canvas.html): Create a blank image.
+- [Fonts](easy_pil/easy_pil.font.html): Load Pillow fonts and use the bundled fonts.
+- [Rich text](easy_pil/easy_pil.text.html): Mix fonts and colors in the same text layout.
+- [Effects](easy_pil/easy_pil.effect.html): Effect classes passed to `Editor.effect()`.
+- [Gradient fills](easy_pil/easy_pil.gradient.html): Use `LinearGradient` or `RadialGradient` as shape fills.
+- [Colors](easy_pil/easy_pil.color.html): Normalize supported colors to RGB or RGBA.
+- [Async editing](pages/aio.html): Queue editing operations and await `AioEditor.execute()`.
+- [GIF editing](easy_pil/easy_pil.gif_editor.html): Queue edits for each frame and export an animation.
+- [Image loading](easy_pil/easy_pil.utils.html): Synchronous and asynchronous HTTP image loaders.
+
+## Optional
+
+- [Discord bot integration](pages/discordbot.html): Download an avatar and attach the edited image.
+- [Examples](examples/index.html): Longer examples and sample output.

@@ -77,42 +77,20 @@ class GifEditor:
 
         return wrapper
 
-    def _render_frames(self) -> Iterator[Image]:
+    def _render_frames(self) -> Iterator[tuple[Image, int]]:
         """
-        Yield processed frames one at a time.
+        Yield each processed frame with its original duration in milliseconds.
 
         Each source frame is decoded into a single ``Editor``, the queued
         operations are replayed against it, and its image is yielded. Only one
         decoded frame is alive at a time during iteration.
         """
         for frame in ImageSequence.Iterator(self.image):
+            duration = frame.info.get("duration", 0)
             ed = Editor(frame)
             for name, args, kwargs in self._ops:
                 getattr(ed, name)(*args, **kwargs)
-            yield ed.image
-
-    def _save_kwargs(self) -> dict[str, Any]:
-        """
-        Build animation metadata kwargs for saving.
-
-        Returns
-        -------
-        dict[str, Any]
-            Save arguments preserving duration, loop and disposal. Keys that
-            are unavailable in the source image info are omitted.
-
-        """
-        kwargs: dict[str, Any] = {"disposal": 2}
-
-        duration = self._info.get("duration")
-        if duration is not None:
-            kwargs["duration"] = duration
-
-        loop = self._info.get("loop")
-        if loop is not None:
-            kwargs["loop"] = loop
-
-        return kwargs
+            yield ed.image, duration
 
     @property
     def image_bytes(self) -> BytesIO:
@@ -139,14 +117,18 @@ class GifEditor:
         fp : str | Path | BytesIO
             File path or buffer
         **kwargs
-            Additional arguments passed to PIL save
+            Additional arguments passed to PIL save. By default, each frame
+            keeps its source duration.
 
         """
         # Rendering is lazy, but Pillow's ``save_all``/``append_images`` needs
         # every output frame at once, so save-time still materializes the list
         # of processed frames. True streaming GIF writing isn't available.
-        frames = list(self._render_frames())
-        save_kwargs = {**self._save_kwargs(), **kwargs}
+        frames, durations = zip(*self._render_frames(), strict=True)
+        save_kwargs: dict[str, Any] = {"disposal": 2, "duration": durations}
+        if "loop" in self._info:
+            save_kwargs["loop"] = self._info["loop"]
+        save_kwargs.update(kwargs)
         frames[0].save(
             fp,
             "GIF",

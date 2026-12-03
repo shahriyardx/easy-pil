@@ -53,6 +53,14 @@ class TestEditor(unittest.TestCase):
         editor = Editor(buf)
         assert isinstance(editor, Editor)
 
+    def test_from_buffer_leaves_buffer_open(self) -> None:
+        """A caller can reuse its input buffer after the editor closes."""
+        with BytesIO(self.editor.to_bytes()) as buffer:
+            with Editor.open(buffer) as editor:
+                self.assertEqual(editor.image.size, (100, 100))
+            with Image.open(buffer) as source:
+                self.assertEqual(source.size, (100, 100))
+
     def test_text(self) -> None:
         """Tests editor text."""
         editor = self.editor.text(
@@ -1022,6 +1030,14 @@ class TestEditor(unittest.TestCase):
         saved = Image.open(name)
         self.assertEqual(saved.mode, "RGB")
         self.assertEqual(saved.format, "JPEG")
+
+    def test_jpeg_bytes_flatten_transparency_to_white(self) -> None:
+        """JPEG exports use a white background for transparent pixels."""
+        with (
+            Editor(Image.new("RGBA", (8, 8), (255, 0, 0, 0))) as editor,
+            Image.open(BytesIO(editor.to_bytes(fmt="JPEG"))) as image,
+        ):
+            self.assertEqual(image.getpixel((0, 0)), (255, 255, 255))
 
     def test_save_explicit_format_bytesio(self) -> None:
         """Tests save with explicit format to BytesIO still works."""

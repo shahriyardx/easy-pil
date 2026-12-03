@@ -48,16 +48,15 @@ class Editor:
         Parameters
         ----------
         source : Image | str | bytes | BytesIO | Editor | Canvas | Path
-            Image or Canvas to edit.
+            Image source to edit. A caller-provided BytesIO stays open.
 
         """
         if isinstance(source, bytes):
             source = BytesIO(source)
 
         if isinstance(source, (str, BytesIO, Path)):
-            image = PilImage.open(source)
-            self.image = image.convert("RGBA")
-            image.close()
+            with PilImage.open(source) as image:
+                self.image = image.convert("RGBA")
         elif isinstance(source, (Canvas, Editor)):
             self.image = source.image.convert("RGBA")
         else:
@@ -1660,10 +1659,13 @@ class Editor:
             fmt = ext_map.get(ext)
 
         image = self.image
-        if fmt and fmt.upper() in ("JPEG", "JPG") and image.mode == "RGBA":
-            background = PilImage.new("RGB", image.size, (255, 255, 255))
-            background.paste(image, mask=image.split()[3])
-            image = background
+        if fmt and fmt.upper() in ("JPEG", "JPG"):
+            fmt = "JPEG"
+            if image.mode == "RGBA":
+                with PilImage.new("RGB", image.size, "white") as background:
+                    background.paste(image, mask=image.getchannel("A"))
+                    background.save(fp, fmt, **params)
+                return
 
         image.save(fp, fmt, **params)
 
@@ -1690,13 +1692,9 @@ class Editor:
             Image format, by default "PNG"
 
         """
-        buf = BytesIO()
-        image = self.image
-        if fmt.upper() in ("JPEG", "JPG"):
-            image = image.convert("RGB")
-        image.save(buf, fmt)
-        buf.seek(0)
-        return buf.read()
+        with BytesIO() as buf:
+            self.save(buf, file_format=fmt)
+            return buf.getvalue()
 
     def crop(self, box: tuple[int, int, int, int]) -> Editor:
         """

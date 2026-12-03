@@ -41,12 +41,15 @@ def load_image(
     """
     resp = requests.get(link, timeout=30)
     resp.raise_for_status()
-    _bytes = BytesIO(resp.content)
-    image = Image.open(_bytes)
-    if not raw:
-        image = image.convert("RGBA")
+    return _decode_image(resp.content, raw)
 
-    return image
+
+def _decode_image(data: bytes, raw: bool) -> Image.Image:
+    """Open downloaded data, retaining the buffer only for lazy raw images."""
+    if raw:
+        return Image.open(BytesIO(data))
+    with BytesIO(data) as buffer, Image.open(buffer) as image:
+        return image.convert("RGBA")
 
 
 async def load_image_async(
@@ -77,17 +80,13 @@ async def load_image_async(
     if isinstance(session, aiohttp.ClientSession):
         async with session.get(link, timeout=timeout) as response:
             response.raise_for_status()
-            _bytes = BytesIO(await response.read())
+            data = await response.read()
     else:
         async with (
             aiohttp.ClientSession() as new_session,
             new_session.get(link, timeout=timeout) as response,
         ):
             response.raise_for_status()
-            _bytes = BytesIO(await response.read())
+            data = await response.read()
 
-    image = Image.open(_bytes)
-    if not raw:
-        image = image.convert("RGBA")
-
-    return image
+    return await asyncio.to_thread(_decode_image, data, raw)

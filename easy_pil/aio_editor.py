@@ -6,9 +6,9 @@ import asyncio
 import inspect
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from functools import partial
 from io import BytesIO
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 from PIL.Image import Image
@@ -35,6 +35,7 @@ class AioEditor:
     ) -> None:
         """Initialize AioEditor with an image source."""
         self.image = source
+        self._source_lock = Lock()
         self.instructions: list[Instruction] = []
 
     def __getattr__(self, name: str) -> Callable[..., None]:
@@ -56,16 +57,16 @@ class AioEditor:
         raise AttributeError(msg)
 
     async def execute(self) -> Editor:
-        """Execute all queued instructions asynchronously and return Editor."""
-        editor = Editor(self.image)
-        for ins in self.instructions:
-            func = partial(
-                editor.__getattribute__(ins.name),
-                *ins.args,
-                **ins.kwargs,
-            )
-            await asyncio.get_running_loop().run_in_executor(None, func)
+        """Run the queued calls in order in a worker and return the Editor."""
+        return await asyncio.to_thread(self._execute, tuple(self.instructions))
 
+    def _execute(self, instructions: tuple[Instruction, ...]) -> Editor:
+        # Concurrent executions can share a seekable source such as BytesIO.
+        with self._source_lock:
+            editor = Editor(self.image)
+        for instruction in instructions:
+            method = getattr(editor, instruction.name)
+            method(*instruction.args, **instruction.kwargs)
         return editor
 
     @staticmethod

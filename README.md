@@ -23,7 +23,7 @@ canvas = Canvas(width=500, height=500)
 editor = Editor(canvas)
 
 editor.text((10, 10), "Hello World")
-editor.show()  # or .save("output.png")
+editor.save("output.png")
 ```
 
 ## Effects System
@@ -31,10 +31,9 @@ editor.show()  # or .save("output.png")
 Apply 38+ effects using the unified `effect()` method with `Effect` classes:
 
 ```python
-from easy_pil import Editor, load_image
-from easy_pil import Vignette, Glow, Gradient, Blur, Sepia, PixelSort
+from easy_pil import Blur, Editor, Sepia, Vignette
 
-editor = Editor(load_image("image.jpg"))
+editor = Editor.open("image.jpg")
 
 # Single effect
 editor.effect(Vignette(radius=120, feather=60))
@@ -143,6 +142,8 @@ with Editor("image.png") as e:
     e.resize((400, 400)).save("thumb.png")
 ```
 
+For an image hosted at a URL, use `Editor.from_url("https://example.com/image.png")`.
+
 ## Async Support
 
 ```python
@@ -167,6 +168,7 @@ with GifEditor("animation.gif") as gif:
 - [Discord Bot Integration](https://easy-pil.readthedocs.io/en/latest/pages/discordbot.html)
 - [Examples](https://github.com/shahriyardx/easy-pil/tree/master/examples)
 - [API Reference](https://easy-pil.readthedocs.io/en/latest/easy_pil/modules.html)
+- [Documentation index for coding assistants](https://easy-pil.readthedocs.io/en/latest/llms.txt)
 
 ## Support
 

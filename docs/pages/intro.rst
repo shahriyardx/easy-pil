@@ -2,7 +2,7 @@ Introduction
 ============
 This is the documentation for easy-pil, A python library built on top of PIL to easily edit images.
 
-Prerequisties
+Prerequisites
 -------------
 easy-pil requires python 3.11 or higher.
 
@@ -29,4 +29,4 @@ A quick example of how easy-pil works
     editor = Editor(board)
 
     editor.text((10, 10), "Hello World")
-    editor.show() # .save() to save the image
+    editor.save("output.png")
