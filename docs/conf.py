@@ -60,13 +60,12 @@ html_theme = "furo"
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ["_static"]
+html_static_path = ["_static", "../examples/assets/easy-pil-logo.png"]
 html_extra_path = ["llms.txt", "../README.md"]
 
 html_theme_options = {
-    "sidebar_hide_name": True,
-    "light_logo": "logo.png",
-    "dark_logo": "logo.png",
+    "light_logo": "easy-pil-logo.png",
+    "dark_logo": "easy-pil-logo.png",
 }
 
 # Napoleon settings

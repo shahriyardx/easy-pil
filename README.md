@@ -1,5 +1,7 @@
 # Easy PIL
 
+![easy-pil — Image editing with Pillow](https://raw.githubusercontent.com/shahriyardx/easy-pil/master/examples/assets/easy-pil-banner.png)
+
 [![PyPI](https://img.shields.io/pypi/v/easy-pil)](https://pypi.org/project/easy-pil/)
 [![Lint & Test](https://github.com/shahriyardx/easy-pil/actions/workflows/lint-test.yml/badge.svg)](https://github.com/shahriyardx/easy-pil/actions/workflows/lint-test.yml)
 [![License](https://img.shields.io/github/license/shahriyardx/easy-pil)](https://github.com/shahriyardx/easy-pil/blob/master/LICENSE)
