@@ -2,6 +2,7 @@
 
 from ._version import __version__, version_info
 from .aio_editor import AioEditor
+from .async_editor import AsyncEditor, AsyncGifEditor
 from .canvas import Canvas
 from .color import to_rgb, to_rgba
 from .editor import Editor
@@ -54,6 +55,8 @@ from .utils import load_image, load_image_async, run_in_executor
 
 __all__ = [
     "AioEditor",
+    "AsyncEditor",
+    "AsyncGifEditor",
     "Bloom",
     "Blur",
     "Canvas",
