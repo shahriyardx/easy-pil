@@ -134,39 +134,6 @@ h3,
   margin: 0 0 28px;
 }
 
-/* Full-width content pages (playground) */
-.ep-page {
-  max-width: 1152px;
-  margin: 0 auto;
-  padding: 48px 24px 64px;
-}
-.ep-page h1 {
-  font-size: 32px;
-  margin: 0 0 12px;
-}
-.ep-page > p,
-.ep-page li {
-  color: var(--ep-ink-2);
-}
-.ep-page code {
-  font-size: 0.875em;
-  padding: 2px 5px;
-  border-radius: 3px;
-  background: var(--ep-bg-2);
-}
-.ep-page a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.ep-page ul {
-  list-style: disc;
-  padding-left: 20px;
-  margin: 12px 0;
-}
-.ep-page li + li {
-  margin-top: 4px;
-}
-
 /* Playground editor colors: match the Shiki github-light / github-dark code themes */
 :root {
   --ep-syn-fg: #24292e;
@@ -183,4 +150,9 @@ h3,
   --ep-syn-constant: #79b8ff;
   --ep-syn-function: #b392f0;
   --ep-syn-comment: #6a737d;
+}
+
+/* The full-screen playground has its own bar, so hide the phone "Return to top" bar. */
+.Layout:has(.ep-pg.full) .VPLocalNav {
+  display: none;
 }

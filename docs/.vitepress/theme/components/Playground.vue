@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue"
+import { withBase } from "vitepress"
+import { nav } from "../nav"
 import { snippets } from "../playground/snippets"
 import { busy, run, status, type RunResult } from "../playground/runtime"
 
-const props = withDefaults(defineProps<{ compact?: boolean; initial?: string }>(), {
+const props = withDefaults(defineProps<{ compact?: boolean; full?: boolean; initial?: string }>(), {
   compact: false,
+  full: false,
   initial: "card",
 })
 
+// VitePress reports one route change for the first page load (checked in the browser).
+const NAV_CHANGES_ON_LOAD = 1
 const host = ref<HTMLElement>()
 const view = shallowRef<any>()
 const active = ref(props.initial)
@@ -21,6 +26,14 @@ function load(id: string) {
   active.value = id
   const text = snippets.find((s) => s.id === id)?.code ?? ""
   view.value?.dispatch({ changes: { from: 0, to: view.value.state.doc.length, insert: text } })
+}
+
+// Go back to the page the visitor came from on this site, else to the home page.
+function back(e: MouseEvent) {
+  if (nav.changes > NAV_CHANGES_ON_LOAD) {
+    e.preventDefault()
+    history.back()
+  }
 }
 
 async function execute() {
@@ -38,7 +51,6 @@ onMounted(async () => {
       import("@codemirror/language"),
       import("@lezer/highlight"),
     ])
-  // Monochrome highlighting: weight, italics and gray levels instead of hues.
   // Same colors as the Shiki github-light / github-dark themes used for code blocks.
   const style = HighlightStyle.define([
     { tag: [t.keyword, t.definitionKeyword, t.controlKeyword, t.moduleKeyword, t.operatorKeyword], color: "var(--ep-syn-keyword)" },
@@ -73,8 +85,11 @@ onBeforeUnmount(() => view.value?.destroy())
 </script>
 
 <template>
-  <div class="ep-pg" :class="{ compact }">
+  <div class="ep-pg" :class="{ compact, full }">
     <div class="ep-pg-head">
+      <a v-if="full" class="back" :href="withBase('/')" @click="back">
+        <span aria-hidden="true">←</span> Back
+      </a>
       <button
         v-for="s in snippets"
         :key="s.id"
@@ -98,6 +113,11 @@ onBeforeUnmount(() => view.value?.destroy())
       <p v-else class="hint">
         Press <kbd>Run</kbd> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.<br />
         The first run downloads Python (about 10 MB).
+        <template v-if="full">
+          <br />Sample images: <code>/samples/avatar.png</code> and <code>/samples/photo.png</code>.
+          <br /><code>editor.show()</code> shows an image. If nothing is shown, <code>editor</code> is shown.
+          <br />AsyncEditor and loading images from URLs do not work in the browser.
+        </template>
       </p>
     </div>
   </div>
@@ -126,6 +146,20 @@ onBeforeUnmount(() => view.value?.destroy())
   padding: 8px 12px;
   border-bottom: 1px solid var(--ep-line-2);
   font-size: 13px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 4px;
+  margin-right: 8px;
+  border-right: 1px solid var(--ep-line-2);
+  color: var(--ep-ink-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--ep-ink);
 }
 .tab {
   padding: 4px 10px;
@@ -215,7 +249,26 @@ kbd {
   border-radius: 3px;
   padding: 0 5px;
 }
+/* Full screen: two halves, like an editor. The page hides the site top bar. */
+.ep-pg.full {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+.full .hint code {
+  font: 12px var(--vp-font-family-mono);
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--ep-bg-2);
+}
 @media (max-width: 768px) {
+  .ep-pg.full {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  }
   .ep-pg {
     grid-template-columns: 1fr;
     grid-template-rows: auto 320px auto;
