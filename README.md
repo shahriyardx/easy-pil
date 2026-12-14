@@ -57,7 +57,7 @@ editor.effect(Blur(amount=2)).effect(Sepia()).save("out.png")
 | **Artistic** | `OilPaint`, `TiltShift`, `Sketch`, `Cartoon`, `Thermal` |
 | **Region** | `PixelateRegion` |
 
-Each `Effect` class has configurable parameters — see the [API Reference](https://easy-pil.readthedocs.io/en/latest/easy_pil/modules.html) for details.
+Each `Effect` class has configurable parameters — see the [API Reference](https://easy-pil.readthedocs.io/en/latest/api/effects.html) for details.
 
 ## Text Features
 
@@ -166,10 +166,10 @@ with GifEditor("animation.gif") as gif:
 
 ## Documentation
 
-- [Introduction](https://easy-pil.readthedocs.io/en/latest/pages/intro.html)
-- [Discord Bot Integration](https://easy-pil.readthedocs.io/en/latest/pages/discordbot.html)
+- [Introduction](https://easy-pil.readthedocs.io/en/latest/guide/install.html)
+- [Discord Bot Integration](https://easy-pil.readthedocs.io/en/latest/guide/discord-bots.html)
 - [Examples](https://github.com/shahriyardx/easy-pil/tree/master/examples)
-- [API Reference](https://easy-pil.readthedocs.io/en/latest/easy_pil/modules.html)
+- [API Reference](https://easy-pil.readthedocs.io/en/latest/api/editor.html)
 - [Documentation index for coding assistants](https://easy-pil.readthedocs.io/en/latest/llms.txt)
 
 ## Support

@@ -60,3 +60,19 @@ def test_component_page_links_end_in_html() -> None:
             if "." in page.rsplit("/", 1)[-1] or page.endswith("/"):
                 continue
             raise AssertionError(f"{vue.name}: {link} needs .html")
+
+
+def test_readme_docs_links_point_to_pages() -> None:
+    import re
+
+    root = Path(__file__).resolve().parents[1]
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    links = re.findall(
+        r"https://easy-pil\.readthedocs\.io/en/latest/([^)\s#]*)", readme
+    )
+    assert links
+    for path in links:
+        if path in ("", "llms.txt"):
+            continue
+        page = root / "docs" / path.removesuffix(".html")
+        assert page.with_suffix(".md").exists() or (page / "index.md").exists(), path
