@@ -4,7 +4,7 @@ Three classes run image work in a thread, so an async program does not block. Se
 
 ## AsyncEditor
 
-An awaitable [`Editor`](/api/editor). Every Editor method can be called on it; calls are stored and return the `AsyncEditor`, and `await` runs them in one thread job. The image is loaded on the first `await`.
+An awaitable [`Editor`](/api/editor). Every Editor method (not properties or class methods) can be called on it; calls are stored and return the `AsyncEditor`, and `await` runs them in one thread job. The image is loaded on the first `await`.
 
 ```py
 AsyncEditor(source: Image | str | bytes | BytesIO | Editor | Canvas | Path)

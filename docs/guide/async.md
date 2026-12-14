@@ -6,7 +6,7 @@ easy-pil's async classes run the work in a thread, so the event loop keeps runni
 
 ## AsyncEditor
 
-[`AsyncEditor`](/api/async#asynceditor) has every Editor method. Put `await` in front of a call, or in front of a chain:
+[`AsyncEditor`](/api/async#asynceditor) has every Editor method. Properties such as `last_text_size` are on `editor.editor`. Put `await` in front of a call, or in front of a chain:
 
 ```python
 import asyncio
@@ -50,7 +50,7 @@ editor = await AsyncEditor.from_url("https://example.com/avatar.png")
 
 ## AsyncGifEditor
 
-[`AsyncGifEditor`](/api/async#asyncgifeditor) does the same for [`GifEditor`](/guide/gif). Editor calls are applied to every frame when you save.
+[`AsyncGifEditor`](/api/async#asyncgifeditor) does the same for [`GifEditor`](/guide/gif). Editor calls that edit the image are applied to every frame when you save.
 
 ```python
 import asyncio

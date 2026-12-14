@@ -53,14 +53,24 @@ class Editor:
         """
         if isinstance(source, bytes):
             source = BytesIO(source)
+        elif isinstance(source, BytesIO):
+            # Read from a copy: threads that share one BytesIO would move its
+            # position under each other. Pillow reads from the start either way.
+            source = BytesIO(source.getvalue())
 
         if isinstance(source, (str, BytesIO, Path)):
             with PilImage.open(source) as image:
                 self.image = image.convert("RGBA")
         elif isinstance(source, (Canvas, Editor)):
             self.image = source.image.convert("RGBA")
-        else:
+        elif isinstance(source, Image):
             self.image = source.convert("RGBA")
+        else:
+            msg = (
+                "source must be an Image, str, bytes, BytesIO, Editor, Canvas "
+                f"or Path, got {type(source).__name__}"
+            )
+            raise TypeError(msg)
 
         self.last_text_bbox: tuple[int, int, int, int] = (0, 0, 0, 0)
 

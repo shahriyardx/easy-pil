@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import inspect
+
 from collections.abc import Callable, Iterator
 from io import BytesIO
 from pathlib import Path
@@ -13,6 +15,16 @@ from PIL.GifImagePlugin import GifImageFile
 from PIL.Image import Image
 
 from .editor import Editor
+
+
+def frame_method(name: str) -> Callable[..., Any] | None:
+    """Return Editor method ``name`` if it edits the image and returns the Editor."""
+    attr = inspect.getattr_static(Editor, name, None)
+    # copy() returns a new Editor, not the one it edits.
+    if name.startswith("_") or name == "copy" or not inspect.isfunction(attr):
+        return None
+    returns = inspect.signature(attr).return_annotation
+    return attr if returns in ("Editor", Editor) else None
 
 
 class GifEditor:
@@ -68,11 +80,17 @@ class GifEditor:
         private names, unknown attributes) raises ``AttributeError`` so that
         real attribute access is not swallowed.
         """
-        if name.startswith("_") or not hasattr(Editor, name):
+        method = frame_method(name)
+        if method is None:
             msg = f"'{type(self).__name__}' object has no attribute '{name}'"
+            if hasattr(Editor, name) and not name.startswith("_"):
+                msg += " (only Editor methods that return the Editor run on each frame)"
             raise AttributeError(msg)
+        signature = inspect.signature(method)
 
         def wrapper(*args: object, **kwargs: object) -> None:
+            # Check the arguments now, so a bad call fails here and not at save().
+            signature.bind(None, *args, **kwargs)
             self._ops.append((name, args, kwargs))
 
         return wrapper

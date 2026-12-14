@@ -1049,3 +1049,23 @@ class TestEditor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEditorSourceChecks(unittest.TestCase):
+    """Editor rejects unknown sources and copes with a shared BytesIO."""
+
+    def test_unsupported_source_raises_type_error(self) -> None:
+        with self.assertRaises(TypeError) as ctx:
+            Editor(None)  # pyright: ignore[reportArgumentType]
+        self.assertIn("NoneType", str(ctx.exception))
+
+    def test_shared_bytesio_is_safe_across_threads(self) -> None:
+        import os
+        from concurrent.futures import ThreadPoolExecutor
+
+        buf = BytesIO()
+        Image.frombytes("RGB", (600, 600), os.urandom(600 * 600 * 3)).save(buf, "PNG")
+        with ThreadPoolExecutor(8) as pool:
+            for _ in range(3):
+                images = list(pool.map(lambda _: Editor(buf).image.tobytes(), range(8)))
+                self.assertEqual(len(set(images)), 1)

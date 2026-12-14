@@ -4,7 +4,7 @@
 
 ## Edit every frame
 
-Call any Editor method on a `GifEditor`. The call is stored and runs on each frame when you save.
+Call an Editor method that edits the image on a `GifEditor`. The call is stored and runs on each frame when you save. Methods that return something else, such as `to_bytes()` or `copy()`, raise `AttributeError`.
 
 ```python
 from PIL import Image

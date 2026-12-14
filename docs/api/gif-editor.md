@@ -10,7 +10,7 @@ Open a GIF from a path, a `BytesIO` or an open Pillow GIF. Use it as a context m
 GifEditor(image: str | BytesIO | Path | GifImageFile)
 ```
 
-Any [`Editor`](/api/editor) method can be called on a `GifEditor`.
+[`Editor`](/api/editor) methods that return the Editor can be called on a `GifEditor`. Their arguments are checked when you call them. Methods that return something else, such as `to_bytes()`, `copy()` or `show()`, raise `AttributeError`.
 
 ### save
 

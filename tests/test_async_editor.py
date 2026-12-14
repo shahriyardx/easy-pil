@@ -173,3 +173,23 @@ class TestAsyncGifEditor(unittest.IsolatedAsyncioTestCase):
     def test_gif_property_raises(self) -> None:
         with self.assertRaises(AttributeError):
             _ = self.gif.image_bytes  # type: ignore[attr-defined]
+
+
+class TestAsyncSourceAndGifChecks(unittest.IsolatedAsyncioTestCase):
+    """Clear errors for bad sources and for GIF calls that cannot run per frame."""
+
+    async def test_bad_source_raises_type_error_on_await(self) -> None:
+        with self.assertRaises(TypeError):
+            await AsyncEditor(None).blur()  # pyright: ignore[reportArgumentType]
+
+    def test_gif_value_methods_are_not_available(self) -> None:
+        gif = AsyncGifEditor(BytesIO(_make_gif_bytes()))
+        for name in ("to_bytes", "copy", "show", "fit_text"):
+            with self.assertRaises(AttributeError, msg=name):
+                getattr(gif, name)
+
+    def test_gif_bad_arguments_fail_at_call(self) -> None:
+        gif = AsyncGifEditor(BytesIO(_make_gif_bytes()))
+        with self.assertRaises(TypeError):
+            gif.resize(1, 2, 3, 4)
+        self.assertEqual(gif._queue, [])

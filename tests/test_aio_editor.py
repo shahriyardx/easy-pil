@@ -122,3 +122,16 @@ class TestAioEditor(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAioGatherSharedSource(unittest.IsolatedAsyncioTestCase):
+    """gather can load the same BytesIO many times at once."""
+
+    async def test_gather_shared_bytesio(self) -> None:
+        import os
+
+        buf = BytesIO()
+        Image.frombytes("RGB", (600, 600), os.urandom(600 * 600 * 3)).save(buf, "PNG")
+        for _ in range(3):
+            editors = await AioEditor.gather([buf] * 8)
+            self.assertEqual(len({e.image.tobytes() for e in editors}), 1)

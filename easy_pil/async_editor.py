@@ -9,7 +9,7 @@ from collections.abc import Callable, Generator
 from typing import TYPE_CHECKING, Any, Self
 
 from .editor import Editor
-from .gif_editor import GifEditor
+from .gif_editor import GifEditor, frame_method
 from .utils import load_image_async
 
 if TYPE_CHECKING:
@@ -60,9 +60,16 @@ class _AsyncProxy:
                 attr = inspect.getattr_static(cls, name, None)
                 if attr is None:
                     continue
+                if i > 0:
+                    # GifEditor runs Editor calls on each frame: only those that
+                    # return the Editor can be stored.
+                    attr = frame_method(name)
                 if inspect.isfunction(attr):
+                    signature = inspect.signature(attr)
 
                     def queue(*args: Any, **kwargs: Any) -> Self:
+                        # Check the arguments now, not when the queue runs.
+                        signature.bind(None, *args, **kwargs)
                         self._queue.append((name, args, kwargs, i > 0))
                         return self
 

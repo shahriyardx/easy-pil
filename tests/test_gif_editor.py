@@ -142,3 +142,25 @@ class TestGifEditor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGifEditorCallChecks(unittest.TestCase):
+    """Only frame-editing Editor methods are queued, with checked arguments."""
+
+    def setUp(self) -> None:
+        self.gif = GifEditor(BytesIO(_make_gif_bytes()))
+
+    def test_value_methods_and_properties_are_not_queued(self) -> None:
+        for name in ("to_bytes", "copy", "show", "fit_text", "last_text_size"):
+            with self.assertRaises(AttributeError, msg=name):
+                getattr(self.gif, name)
+        self.assertEqual(self.gif._ops, [])
+
+    def test_bad_arguments_fail_at_call(self) -> None:
+        with self.assertRaises(TypeError):
+            self.gif.resize(1, 2, 3, 4)
+        self.assertEqual(self.gif._ops, [])
+
+    def test_good_call_is_still_queued(self) -> None:
+        self.gif.resize((5, 5))
+        self.assertEqual(self.gif._ops, [("resize", ((5, 5),), {})])
