@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue"
-import { withBase } from "vitepress"
+import { useRouter, withBase } from "vitepress"
 import { nav } from "../nav"
 import { snippets } from "../playground/snippets"
 import { busy, run, status, type RunResult } from "../playground/runtime"
@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<{ compact?: boolean; full?: boolean; init
 
 // VitePress reports one route change for the first page load (checked in the browser).
 const NAV_CHANGES_ON_LOAD = 1
+const router = useRouter()
 const host = ref<HTMLElement>()
 const view = shallowRef<any>()
 const active = ref(props.initial)
@@ -29,11 +30,12 @@ function load(id: string) {
 }
 
 // Go back to the page the visitor came from on this site, else to the home page.
+// A click with a modifier key keeps the browser's own link behavior (new tab).
 function back(e: MouseEvent) {
-  if (nav.changes > NAV_CHANGES_ON_LOAD) {
-    e.preventDefault()
-    history.back()
-  }
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  if (nav.changes > NAV_CHANGES_ON_LOAD) history.back()
+  else router.go(withBase("/"))
 }
 
 async function execute() {
@@ -87,7 +89,9 @@ onBeforeUnmount(() => view.value?.destroy())
 <template>
   <div class="ep-pg" :class="{ compact, full }">
     <div class="ep-pg-head">
-      <a v-if="full" class="back" :href="withBase('/')" @click="back">
+      <!-- VitePress's router handles link clicks in the capture phase, before
+           this handler; it skips links with a target, so this click is ours alone. -->
+      <a v-if="full" class="back" :href="withBase('/')" target="_self" @click="back">
         <span aria-hidden="true">←</span> Back
       </a>
       <button
