@@ -415,6 +415,27 @@ Draw text wrapped to fit inside a bounding box.
 | `stroke_width` | `int \| None` | `None` | Stroke width. |
 | `stroke_fill` | `Color` | `"black"` | Stroke color. |
 
+### markdown
+
+```py
+markdown(position: tuple[float, float], text: str, font: str | dict[str, ImageFont.FreeTypeFont | Font] = "poppins", *, size: int | None = None, color: Color = "black", max_width: float | None = None, line_spacing: int = 4, align: Literal['left', 'center', 'right'] = "left") -> Editor
+```
+
+Draw markdown text, wrapped to fit a width.
+
+Inline marks: `**bold**`, `*italic*` or `_italic_`, `~~strike~~` and `` `code` ``. Line starts: `#`, `##` and `###` for headings, `-` for a bullet and `>` for a quote. Each newline starts a new line. An empty line adds a small gap. A mark that does not close is drawn as text. Bold italic text uses the bold font. Code uses the regular font on a shaded box.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `position` | `tuple[float, float]` | — | Top-left position of the text. |
+| `text` | `str` | — | Markdown text. |
+| `font` | `str \| dict[str, ImageFont.FreeTypeFont \| Font]` | `"poppins"` | A bundled family (`"poppins"`, `"montserrat"` or `"caveat"`), or a dict of fonts with the keys `"regular"`, `"bold"` and `"italic"`. Only `"regular"` is required. |
+| `size` | `int \| None` | `None` | Base font size. Defaults to 24 for a family name, or to the size of the `"regular"` font of a dict. |
+| `color` | `Color` | `"black"` | Text color. |
+| `max_width` | `float \| None` | `None` | Width before wrapping. Defaults to the space right of `position`. |
+| `line_spacing` | `int` | `4` | Extra space between lines. |
+| `align` | `Literal['left', 'center', 'right']` | `"left"` | Align lines. |
+
 ### text_shadow
 
 ```py

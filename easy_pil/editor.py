@@ -24,6 +24,7 @@ from .canvas import Canvas, Color
 from .effect import Effect
 from .font import Font
 from .gradient import Gradient
+from .markdown import draw_markdown, resolve_fonts
 from .text import Text
 
 
@@ -679,6 +680,69 @@ class Editor:
                 int(max(b[2] for b in drawn_bboxes)),
                 int(max(b[3] for b in drawn_bboxes)),
             )
+
+        return self
+
+    def markdown(
+        self,
+        position: tuple[float, float],
+        text: str,
+        font: str | dict[str, ImageFont.FreeTypeFont | Font] = "poppins",
+        *,
+        size: int | None = None,
+        color: Color = "black",
+        max_width: float | None = None,
+        line_spacing: int = 4,
+        align: Literal["left", "center", "right"] = "left",
+    ) -> Editor:
+        """
+        Draw markdown text, wrapped to fit a width.
+
+        Inline marks: ``**bold**``, ``*italic*`` or ``_italic_``,
+        ``~~strike~~`` and ```code```. Line starts: ``#``, ``##`` and ``###``
+        for headings, ``-`` for a bullet and ``>`` for a quote. Each newline
+        starts a new line; an empty line adds a small gap.
+
+        Parameters
+        ----------
+        position : Tuple[float, float]
+            Top-left position of the text.
+        text : str
+            Markdown text.
+        font : str | dict[str, ImageFont.FreeTypeFont | Font], optional
+            A bundled family ("poppins", "montserrat" or "caveat"), or a dict
+            of fonts with the keys "regular", "bold" and "italic". Only
+            "regular" is required. By default "poppins".
+        size : int, optional
+            Base font size. Defaults to 24 for a family name, or to the size
+            of the "regular" font of a dict.
+        color : Color, optional
+            Text color, by default "black"
+        max_width : float, optional
+            Width before wrapping. Defaults to the space right of position.
+        line_spacing : int, optional
+            Extra space between lines, by default 4
+        align : Literal["left", "center", "right"], optional
+            Align lines, by default "left"
+
+        """
+        font_for, base_size = resolve_fonts(font, size)
+        if max_width is None:
+            max_width = self.image.width - position[0]
+
+        bbox = draw_markdown(
+            self.image,
+            position,
+            text,
+            font_for,
+            base_size,
+            color=color,
+            max_width=max_width,
+            line_spacing=line_spacing,
+            align=align,
+        )
+        if bbox:
+            self.last_text_bbox = bbox
 
         return self
 

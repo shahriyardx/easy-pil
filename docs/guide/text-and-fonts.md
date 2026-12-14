@@ -96,6 +96,25 @@ editor.text_box((20, 20), quote, Font.poppins(size=26), color="black", max_width
 editor.save("box.png")
 ```
 
+## Markdown text
+
+[`markdown`](/api/editor#markdown) draws text with markdown marks and wraps it to `max_width`:
+
+```python
+from easy_pil import Canvas, Editor
+
+notes = """# Patch notes
+The bot has **faster** replies and *new* `/rank` cards.
+- Long lines wrap at ~~the edge~~ **max_width**
+> Simple things should be simple."""
+
+editor = Editor(Canvas((560, 300), color="white"))
+editor.markdown((20, 20), notes, font="poppins", size=22, max_width=520)
+editor.save("markdown.png")
+```
+
+It supports `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `#` headings, `-` bullets and `>` quotes. For your own fonts, pass a dict: `font={"regular": regular, "bold": bold, "italic": italic}`.
+
 ## Fit text to a width
 
 [`fit_text`](/api/editor#fit-text) returns the largest font that fits the text in `max_width`. Pass a `Font`, a `FreeTypeFont` or a font path.
