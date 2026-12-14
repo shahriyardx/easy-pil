@@ -166,3 +166,21 @@ h3,
 .ep-page li + li {
   margin-top: 4px;
 }
+
+/* Playground editor colors: match the Shiki github-light / github-dark code themes */
+:root {
+  --ep-syn-fg: #24292e;
+  --ep-syn-keyword: #d73a49;
+  --ep-syn-string: #032f62;
+  --ep-syn-constant: #005cc5;
+  --ep-syn-function: #6f42c1;
+  --ep-syn-comment: #6a737d;
+}
+.dark {
+  --ep-syn-fg: #e1e4e8;
+  --ep-syn-keyword: #f97583;
+  --ep-syn-string: #9ecbff;
+  --ep-syn-constant: #79b8ff;
+  --ep-syn-function: #b392f0;
+  --ep-syn-comment: #6a737d;
+}

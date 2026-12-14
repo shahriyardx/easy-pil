@@ -17,26 +17,6 @@ const version =
   )?.[1] ?? "dev"
 
 
-// Monochrome code themes: weight, italics and gray levels instead of hues.
-function inkTheme(name: string, type: "dark" | "light", c: Record<string, string>) {
-  return {
-    name,
-    type,
-    colors: { "editor.background": c.bg, "editor.foreground": c.fg },
-    tokenColors: [
-      { settings: { foreground: c.fg } },
-      { scope: ["keyword", "storage", "storage.type", "storage.modifier", "keyword.control", "keyword.operator.logical", "keyword.operator.new"], settings: { foreground: c.strong, fontStyle: "bold" } },
-      { scope: ["string", "string.quoted", "string.template", "constant.character.escape"], settings: { foreground: c.soft, fontStyle: "italic" } },
-      { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: c.dim, fontStyle: "italic" } },
-      { scope: ["entity.name.function", "support.function", "meta.function-call.generic", "entity.name.class", "entity.name.type", "support.class", "support.type"], settings: { foreground: c.strong } },
-      { scope: ["constant.numeric", "constant.language", "variable.language"], settings: { foreground: c.strong } },
-      { scope: ["keyword.operator", "punctuation", "meta.brace"], settings: { foreground: c.dim } },
-    ],
-  }
-}
-
-const inkDark = inkTheme("ink-dark", "dark", { bg: "#181817", fg: "#a9a59c", strong: "#e4e1d9", soft: "#c9c5bb", dim: "#6f6c66" })
-const inkLight = inkTheme("ink-light", "light", { bg: "#ece9e1", fg: "#4a4843", strong: "#1a1a18", soft: "#3a3936", dim: "#807c73" })
 
 const examples: [string, string][] = [
   ["profile_card", "Profile card"],
@@ -63,7 +43,7 @@ export default defineConfig({
     ["meta", { name: "theme-color", content: "#121211" }],
   ],
   markdown: {
-    theme: { light: inkLight as any, dark: inkDark as any },
+    theme: { light: "github-light", dark: "github-dark" },
   },
   themeConfig: {
     logo: "/logo.png",

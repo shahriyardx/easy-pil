@@ -39,15 +39,16 @@ onMounted(async () => {
       import("@lezer/highlight"),
     ])
   // Monochrome highlighting: weight, italics and gray levels instead of hues.
+  // Same colors as the Shiki github-light / github-dark themes used for code blocks.
   const style = HighlightStyle.define([
-    { tag: [t.keyword, t.definitionKeyword, t.controlKeyword, t.moduleKeyword], color: "var(--ep-ink)", fontWeight: "700" },
-    { tag: t.string, color: "var(--ep-ink-2)", fontStyle: "italic" },
-    { tag: [t.number, t.bool], color: "var(--ep-ink)" },
-    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "var(--ep-ink)", textDecoration: "underline", textDecorationColor: "var(--ep-line-2)", textUnderlineOffset: "3px" },
-    { tag: t.comment, color: "var(--ep-ink-3)", fontStyle: "italic" },
+    { tag: [t.keyword, t.definitionKeyword, t.controlKeyword, t.moduleKeyword, t.operatorKeyword], color: "var(--ep-syn-keyword)" },
+    { tag: t.string, color: "var(--ep-syn-string)" },
+    { tag: [t.number, t.bool, t.null, t.atom], color: "var(--ep-syn-constant)" },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.className, t.definition(t.variableName)], color: "var(--ep-syn-function)" },
+    { tag: t.comment, color: "var(--ep-syn-comment)", fontStyle: "italic" },
   ])
   const theme = cm.EditorView.theme({
-    "&": { backgroundColor: "transparent", color: "var(--ep-ink-2)", height: "100%" },
+    "&": { backgroundColor: "transparent", color: "var(--ep-syn-fg)", height: "100%" },
     ".cm-content": { fontFamily: "var(--vp-font-family-mono)", fontSize: "13.5px", caretColor: "var(--ep-ink)" },
     ".cm-gutters": { backgroundColor: "transparent", border: "none", color: "var(--ep-ink-3)" },
     ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--vp-c-default-soft)" },
