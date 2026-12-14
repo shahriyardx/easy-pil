@@ -1,6 +1,6 @@
 from typing import NamedTuple
 
-__version__: str = "0.8.0"
+__version__: str = "0.9.0"
 
 
 class VersionInfo(NamedTuple):

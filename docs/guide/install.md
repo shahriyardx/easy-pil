@@ -24,7 +24,7 @@ This also installs Pillow, numpy, requests and aiohttp.
 python -c "import easy_pil; print(easy_pil.__version__)"
 ```
 
-The command prints the installed version, for example `0.8.0`.
+The command prints the installed version, for example `0.9.0`.
 
 ## Import it
 
