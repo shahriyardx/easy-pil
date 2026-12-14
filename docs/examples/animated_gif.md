@@ -1,6 +1,6 @@
 # Animated GIF
 
-An animated level-up card: the XP bar fills, the avatar ring spins and the level number pops. GifEditor then adds a border and a label to every frame.
+An animated level-up card that loops with no visible restart: the avatar ring spins, a shine crosses the XP bar, the stars twinkle and the level number pulses. GifEditor then adds a border and a label to every frame.
 
 ![Animated GIF](/examples/animated_gif.gif)
 
