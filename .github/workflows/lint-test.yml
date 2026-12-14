@@ -39,11 +39,24 @@ jobs:
       - name: Ruff format
         run: uv run ruff format --check .
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
       - name: Build documentation
+        working-directory: docs
         run: |
-          uv run --locked --group docs sphinx-build -W -b html docs "$RUNNER_TEMP/easy-pil-docs"
-          cmp docs/llms.txt "$RUNNER_TEMP/easy-pil-docs/llms.txt"
-          cmp README.md "$RUNNER_TEMP/easy-pil-docs/README.md"
+          npm ci
+          PYTHON="uv run python" npm run build
+          cmp public/llms.txt .vitepress/dist/llms.txt
+          cmp ../README.md .vitepress/dist/README.md
+
+      - name: Smoke test the playground
+        working-directory: docs
+        run: npm run smoke
 
       - name: Smoke test the installed wheel
         run: |

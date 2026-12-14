@@ -1,0 +1,168 @@
+/* easy-pil docs — "Ink": monochrome, like an e-ink reader in night mode. */
+
+:root {
+  --ep-bg: #f4f2ec;
+  --ep-bg-2: #ece9e1;
+  --ep-panel: #e4e0d6;
+  --ep-line: #d6d2c7;
+  --ep-line-2: #c4bfb2;
+  --ep-ink: #1a1a18;
+  --ep-ink-2: #4a4843;
+  --ep-ink-3: #807c73;
+  --ep-radius: 4px;
+
+  --vp-font-family-base: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vp-font-family-mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace;
+
+  --vp-c-bg: var(--ep-bg);
+  --vp-c-bg-alt: var(--ep-bg-2);
+  --vp-c-bg-soft: var(--ep-bg-2);
+  --vp-c-bg-elv: var(--ep-bg);
+  --vp-c-divider: var(--ep-line);
+  --vp-c-gutter: var(--ep-line);
+  --vp-c-border: var(--ep-line-2);
+  --vp-c-text-1: var(--ep-ink);
+  --vp-c-text-2: var(--ep-ink-2);
+  --vp-c-text-3: var(--ep-ink-3);
+  --vp-c-brand-1: var(--ep-ink);
+  --vp-c-brand-2: var(--ep-ink-2);
+  --vp-c-brand-3: var(--ep-ink);
+  --vp-c-brand-soft: rgb(128 124 115 / 0.16);
+  --vp-c-default-soft: rgb(128 124 115 / 0.12);
+  --vp-c-tip-1: var(--ep-ink);
+  --vp-c-tip-soft: var(--ep-bg-2);
+  --vp-c-note-1: var(--ep-ink);
+  --vp-c-note-soft: var(--ep-bg-2);
+  --vp-c-warning-1: var(--ep-ink);
+  --vp-c-warning-soft: var(--ep-bg-2);
+  --vp-c-danger-1: var(--ep-ink);
+  --vp-c-danger-soft: var(--ep-bg-2);
+  --vp-code-block-bg: var(--ep-bg-2);
+  --vp-code-bg: var(--ep-bg-2);
+  --vp-code-color: var(--ep-ink);
+  --vp-button-brand-bg: var(--ep-ink);
+  --vp-button-brand-text: var(--ep-bg);
+  --vp-button-brand-hover-bg: var(--ep-ink-2);
+  --vp-button-brand-hover-text: var(--ep-bg);
+  --vp-shadow-1: none;
+  --vp-shadow-2: none;
+  --vp-shadow-3: none;
+  --vp-shadow-4: none;
+  --vp-shadow-5: none;
+}
+
+.dark {
+  --ep-bg: #121211;
+  --ep-bg-2: #181817;
+  --ep-panel: #222220;
+  --ep-line: #2c2b29;
+  --ep-line-2: #3a3936;
+  --ep-ink: #e4e1d9;
+  --ep-ink-2: #a9a59c;
+  --ep-ink-3: #6f6c66;
+  --vp-c-brand-soft: rgb(228 225 217 / 0.1);
+  --vp-c-default-soft: rgb(228 225 217 / 0.08);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.VPNavBarTitle .title {
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+
+.vp-doc a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ep-line-2);
+}
+.vp-doc a:hover {
+  text-decoration-color: var(--ep-ink);
+}
+
+/* Flat, hairline e-ink surfaces */
+.vp-doc div[class*="language-"],
+.custom-block,
+.VPFeature,
+.DocSearch-Button,
+.VPLocalSearchBox .shell {
+  border-radius: var(--ep-radius) !important;
+}
+.vp-doc div[class*="language-"] {
+  border: 1px solid var(--ep-line);
+}
+.custom-block {
+  border: 1px solid var(--ep-line-2);
+}
+.VPNavBar,
+.VPNavBar.has-sidebar .content-body {
+  backdrop-filter: none;
+}
+.VPNavBarTitle img.logo {
+  filter: grayscale(1);
+}
+
+/* Section label: "01 — Playground" */
+.ep-label {
+  font: 12px var(--vp-font-family-mono);
+  color: var(--ep-ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Home page sections */
+.ep-home-sec {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 64px 24px;
+  border-top: 1px solid var(--ep-line);
+}
+.ep-home-sec h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  border: none;
+  margin: 8px 0;
+  padding: 0;
+}
+.ep-home-sec > p {
+  color: var(--ep-ink-2);
+  margin: 0 0 28px;
+}
+
+/* Full-width content pages (playground) */
+.ep-page {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+.ep-page h1 {
+  font-size: 32px;
+  margin: 0 0 12px;
+}
+.ep-page > p,
+.ep-page li {
+  color: var(--ep-ink-2);
+}
+.ep-page code {
+  font-size: 0.875em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: var(--ep-bg-2);
+}
+.ep-page a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ep-page ul {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 12px 0;
+}
+.ep-page li + li {
+  margin-top: 4px;
+}

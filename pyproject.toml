@@ -36,10 +36,6 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.11.0",
 ]
-docs = [
-    "sphinx>=8.2.0",
-    "furo>=2025.12.19",
-]
 
 [build-system]
 requires = ["hatchling"]

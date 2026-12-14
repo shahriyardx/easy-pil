@@ -1,0 +1,227 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue"
+import { snippets } from "../playground/snippets"
+import { busy, run, status, type RunResult } from "../playground/runtime"
+
+const props = withDefaults(defineProps<{ compact?: boolean; initial?: string }>(), {
+  compact: false,
+  initial: "card",
+})
+
+const host = ref<HTMLElement>()
+const view = shallowRef<any>()
+const active = ref(props.initial)
+const result = ref<RunResult | null>(null)
+
+function code(): string {
+  return view.value?.state.doc.toString() ?? ""
+}
+
+function load(id: string) {
+  active.value = id
+  const text = snippets.find((s) => s.id === id)?.code ?? ""
+  view.value?.dispatch({ changes: { from: 0, to: view.value.state.doc.length, insert: text } })
+}
+
+async function execute() {
+  if (busy.value) return
+  result.value = await run(code())
+}
+
+onMounted(async () => {
+  const [cm, { python }, { keymap }, { Prec }, { HighlightStyle, syntaxHighlighting }, { tags: t }] =
+    await Promise.all([
+      import("codemirror"),
+      import("@codemirror/lang-python"),
+      import("@codemirror/view"),
+      import("@codemirror/state"),
+      import("@codemirror/language"),
+      import("@lezer/highlight"),
+    ])
+  // Monochrome highlighting: weight, italics and gray levels instead of hues.
+  const style = HighlightStyle.define([
+    { tag: [t.keyword, t.definitionKeyword, t.controlKeyword, t.moduleKeyword], color: "var(--ep-ink)", fontWeight: "700" },
+    { tag: t.string, color: "var(--ep-ink-2)", fontStyle: "italic" },
+    { tag: [t.number, t.bool], color: "var(--ep-ink)" },
+    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "var(--ep-ink)", textDecoration: "underline", textDecorationColor: "var(--ep-line-2)", textUnderlineOffset: "3px" },
+    { tag: t.comment, color: "var(--ep-ink-3)", fontStyle: "italic" },
+  ])
+  const theme = cm.EditorView.theme({
+    "&": { backgroundColor: "transparent", color: "var(--ep-ink-2)", height: "100%" },
+    ".cm-content": { fontFamily: "var(--vp-font-family-mono)", fontSize: "13.5px", caretColor: "var(--ep-ink)" },
+    ".cm-gutters": { backgroundColor: "transparent", border: "none", color: "var(--ep-ink-3)" },
+    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--vp-c-default-soft)" },
+    "&.cm-focused": { outline: "none" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--vp-c-brand-soft)" },
+  })
+  view.value = new cm.EditorView({
+    parent: host.value!,
+    doc: snippets.find((s) => s.id === props.initial)?.code ?? "",
+    extensions: [
+      cm.basicSetup,
+      cm.EditorView.lineWrapping,
+      python(),
+      theme,
+      syntaxHighlighting(style),
+      Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => { execute(); return true } }])),
+    ],
+  })
+})
+
+onBeforeUnmount(() => view.value?.destroy())
+</script>
+
+<template>
+  <div class="ep-pg" :class="{ compact }">
+    <div class="ep-pg-head">
+      <button
+        v-for="s in snippets"
+        :key="s.id"
+        class="tab"
+        :class="{ on: s.id === active }"
+        @click="load(s.id)"
+      >
+        {{ s.label }}
+      </button>
+      <span class="st" aria-live="polite">{{ status }}</span>
+      <button class="reset" title="Reset the snippet" @click="load(active)">Reset</button>
+      <button class="run" :disabled="busy" @click="execute">{{ busy ? "Running…" : "Run" }}</button>
+    </div>
+    <div ref="host" class="ep-pg-code" />
+    <div class="ep-pg-out">
+      <template v-if="result">
+        <pre v-if="result.error" class="err">{{ result.error }}</pre>
+        <img v-for="(img, i) in result.images" :key="i" :src="img.url" alt="Output image" />
+        <pre v-if="result.stdout" class="stdout">{{ result.stdout }}</pre>
+      </template>
+      <p v-else class="hint">
+        Press <kbd>Run</kbd> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.<br />
+        The first run downloads Python (about 10 MB).
+      </p>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.ep-pg {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  grid-template-rows: auto minmax(380px, 1fr);
+  border: 1px solid var(--ep-line-2);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 24px 0;
+  background: var(--ep-bg);
+}
+.ep-pg.compact {
+  grid-template-rows: auto minmax(320px, 1fr);
+}
+.ep-pg-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ep-line-2);
+  font-size: 13px;
+}
+.tab {
+  padding: 4px 10px;
+  border-radius: 3px;
+  color: var(--ep-ink-3);
+}
+.tab:hover {
+  color: var(--ep-ink);
+}
+.tab.on {
+  color: var(--ep-ink);
+  background: var(--ep-panel);
+}
+.st {
+  margin-left: auto;
+  margin-right: 8px;
+  font: 12px var(--vp-font-family-mono);
+  color: var(--ep-ink-3);
+}
+.reset {
+  padding: 5px 10px;
+  border-radius: 4px;
+  color: var(--ep-ink-2);
+  border: 1px solid var(--ep-line-2);
+}
+.run {
+  padding: 5px 16px;
+  border-radius: 4px;
+  font-weight: 700;
+  background: var(--ep-ink);
+  color: var(--ep-bg);
+}
+.run:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.ep-pg-code {
+  border-right: 1px solid var(--ep-line-2);
+  background: var(--ep-bg-2);
+  overflow: auto;
+  min-width: 0;
+}
+.ep-pg-out {
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  justify-items: center;
+  overflow: auto;
+  min-width: 0;
+  background-color: var(--ep-bg);
+  background-image: radial-gradient(var(--ep-line) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.ep-pg-out img {
+  max-width: 100%;
+  border: 1px solid var(--ep-line-2);
+  border-radius: 4px;
+}
+.err,
+.stdout {
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  border-radius: 4px;
+  font: 12px/1.6 var(--vp-font-family-mono);
+  white-space: pre-wrap;
+  border: 1px solid var(--ep-line-2);
+  background: var(--ep-bg-2);
+}
+.err {
+  color: var(--ep-ink);
+  border-left: 3px solid var(--ep-ink);
+}
+.stdout {
+  color: var(--ep-ink-2);
+}
+.hint {
+  color: var(--ep-ink-2);
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.8;
+}
+kbd {
+  font: 12px var(--vp-font-family-mono);
+  border: 1px solid var(--ep-line-2);
+  border-radius: 3px;
+  padding: 0 5px;
+}
+@media (max-width: 768px) {
+  .ep-pg {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 320px auto;
+  }
+  .ep-pg-code {
+    border-right: none;
+    border-bottom: 1px solid var(--ep-line-2);
+  }
+}
+</style>

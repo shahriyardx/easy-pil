@@ -143,3 +143,19 @@ dmypy.json
 
 # Cython debug symbols
 cython_debug/
+
+# superpowers (local only)
+docs/superpowers/
+.superpowers/
+
+# docs (VitePress)
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+docs/.vitepress/theme/generated/
+docs/public/wheels/
+docs/public/effects/
+docs/public/examples/
+docs/public/samples/
+docs/public/logo.png
+docs/public/README.md
