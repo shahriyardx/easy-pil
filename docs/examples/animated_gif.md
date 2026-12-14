@@ -1,6 +1,6 @@
 # Animated GIF
 
-Builds a looping animation in memory, then applies an effect to every frame with GifEditor.
+An animated level-up card: the XP bar fills, the avatar ring spins and the level number pops. GifEditor then adds a border and a label to every frame.
 
 ![Animated GIF](/examples/animated_gif.gif)
 
