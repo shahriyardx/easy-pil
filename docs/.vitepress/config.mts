@@ -119,7 +119,7 @@ export default defineConfig({
     outline: [2, 3],
     socialLinks: [
       { icon: "github", link: "https://github.com/shahriyardx/easy-pil" },
-      { icon: "discord", link: "https://discord.gg/4rd4JQWmsY" },
+      { icon: "discord", link: "https://discord.gg/a46ww56kXv" },
     ],
     editLink: {
       pattern: "https://github.com/shahriyardx/easy-pil/edit/master/docs/:path",

@@ -29,6 +29,7 @@ classifiers = [
 [project.urls]
 GitHub = "https://github.com/shahriyardx/easy-pil"
 Documentation = "https://easy-pil.readthedocs.io/en/latest/"
+"Discord Support" = "https://discord.gg/a46ww56kXv"
 Issues = "https://github.com/shahriyardx/easy-pil/issues"
 
 [dependency-groups]

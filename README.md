@@ -180,6 +180,6 @@ with GifEditor("animation.gif") as gif:
 
 ## Support
 
-- [Discord Server](https://discord.gg/fVzt5THTNb)
+- [Discord Support](https://discord.gg/a46ww56kXv)
 - [YouTube Tutorials](https://www.youtube.com/playlist?list=PLb_oBhGqAlbT4yVqV0TSXggA8b0lZhGhn)
 - [Report a Bug](https://github.com/shahriyardx/easy-pil/issues/)
