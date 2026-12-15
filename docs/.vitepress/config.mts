@@ -19,16 +19,16 @@ const version =
 
 
 const examples: [string, string][] = [
-  ["profile_card", "Profile card"],
-  ["welcome_banner", "Welcome banner"],
+  ["weather_card", "Weather card"],
   ["music_card", "Music card"],
+  ["profile_card", "Profile card"],
+  ["event_ticket", "Event ticket"],
   ["leaderboard", "Leaderboard"],
   ["stats_dashboard", "Stats dashboard"],
+  ["welcome_banner", "Welcome banner"],
   ["crypto_ticker", "Crypto ticker"],
-  ["weather_card", "Weather card"],
-  ["event_ticket", "Event ticket"],
-  ["quote_card", "Quote card"],
   ["effects_showcase", "Effects showcase"],
+  ["quote_card", "Quote card"],
   ["animated_gif", "Animated GIF"],
 ]
 

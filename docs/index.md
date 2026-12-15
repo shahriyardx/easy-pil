@@ -22,6 +22,6 @@ title: easy-pil
 <section class="ep-home-sec">
   <span class="ep-label">03 — Examples</span>
   <h2>Made with easy-pil</h2>
-  <p>Hover an image to see it in color. Each example comes with its full source code.</p>
-  <ExampleGallery :limit="6" />
+  <p>Open an example for its Python code and source images.</p>
+  <ExampleGallery />
 </section>

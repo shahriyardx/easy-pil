@@ -1,105 +1,84 @@
-# easy-pil examples
+# Easy PIL examples
 
-Ten self-contained showcase scripts. Every one is **fully procedural** — no
-external image, font, or network assets — so you can run them anywhere with just
-`easy-pil` installed. Each renders a PNG into [`outputs/`](outputs).
+Ten static designs and a looping GIF. Each preview links to its Python source.
+The scripts use the fonts bundled with Easy PIL and the images in [assets/](assets/).
+Keep that directory next to the scripts to run them offline.
 
-```bash
-# from the repo root, with easy-pil installed in your environment
-python examples/music_card.py        # -> examples/outputs/music_card.png
-```
-
-Run them all:
+From the repository root, install Easy PIL 0.9.1 or later and run the weather card.
 
 ```bash
-for f in examples/*.py; do python "$f"; done
+python -m pip install "easy-pil>=0.9.1"
+python examples/weather_card.py
 ```
 
-Each script writes to `examples/outputs/<name>.png` and prints the path.
+The script saves [weather_card.png](outputs/weather_card.png). To render the full gallery, run this in a POSIX shell.
 
----
+```bash
+for example in examples/*.py; do python "$example"; done
+```
 
-## The gallery
+## [Weather card](weather_card.py)
 
-### 🎵 Music card — `music_card.py`
-Now-playing card with an ambient album-colour blur, a squircle cover with a soft
-drop shadow, a gradient scrubber + knob, and an accent play button.
-Uses: `squircle`, `Glow`, `blur`, `paste(opacity=…)`, `rounded_bar`, `regular_polygon`.
+Set the daily highs, lows and conditions in `forecast`. Each day uses a fixed-width cell, and `Row` centers the temperatures under icons drawn with shapes and a gradient mask.
 
-![music card](outputs/music_card.png)
+[![Weather card](outputs/weather_card.png)](weather_card.py)
 
-### 👤 Profile card — `profile_card.py`
-Rank/profile card: avatar seated in a gradient donut ring, a level pill, a stat
-row, and a slim gradient XP bar with a knob.
-Uses: `donut`, `circle_image`, `gradient_text`, `rounded_bar`, `ColorOverlay`.
+## [Music card](music_card.py)
 
-![profile card](outputs/profile_card.png)
+Use an album cover twice. Blur a copy for the background, then layer the sharp sleeve over a vinyl record. Change `ELAPSED` to move the color boundary along the waveform.
 
-### 👋 Welcome banner — `welcome_banner.py`
-Server welcome banner: centred avatar in a gradient ring, gradient headline, and
-scattered star confetti over an ambient glow.
-Uses: `gradient_text`, `star`, `donut`, `RadialGradient`, `paste("center")`.
+[![Music card](outputs/music_card.png)](music_card.py)
 
-![welcome banner](outputs/welcome_banner.png)
+## [Profile card](profile_card.py)
 
-### 🏆 Leaderboard — `leaderboard.py`
-Top-players board with translucent row panels, gold/silver/bronze medal rings,
-avatars, and per-row score bars.
-Uses: `donut`, translucent panels via composited `paste`, `rounded_bar`, `gradient_text`.
+Crop an avatar from a portrait sheet, fit the member name with `overflow="shrink"`, and arrange four statistics with `Grid`. The XP total controls the progress bar.
 
-![leaderboard](outputs/leaderboard.png)
+[![Profile card](outputs/profile_card.png)](profile_card.py)
 
-### 🎨 Effects showcase — `effects_showcase.py`
-A procedural sunset landscape run through Duotone, Sepia, Bloom, Halftone and
-Cartoon, laid out as labelled rounded tiles.
-Uses: `copy`, `effect(...)`, `rounded_corners`, `compose`.
+## [Event ticket](event_ticket.py)
 
-![effects showcase](outputs/effects_showcase.png)
+Draw a concert ticket with a perforated stub. The rosette uses rotated ellipses rendered at twice the display size for smoother lines. Change `ARTIST` and `SERIAL` to personalize the ticket.
 
-### ❝ Quote card — `quote_card.py`
-Editorial pull-quote card: big quotation mark, wrapped quote, and an author row
-with a procedural avatar, on a rich gradient with a subtle grain + vignette.
-Uses: `text_box`, `Vignette`, `Noise`, `circle_image`, `RadialGradient`.
+[![Event ticket](outputs/event_ticket.png)](event_ticket.py)
 
-![quote card](outputs/quote_card.png)
+## [Leaderboard](leaderboard.py)
 
-### ⛅ Weather card — `weather_card.py`
-iOS-style weather widget: a procedural sun (core + rays + glow), big temperature,
-and a frosted 5-day forecast row with hand-built condition icons.
-Uses: `ellipse`, `line`, `Glow`, glassy panels via `paste`, `rounded_corners`.
+Sort members by distance and scale each bar against the leader. Each row pairs a circular portrait with a name and hike count. `Column` sizes the board to the number of members.
 
-![weather card](outputs/weather_card.png)
+[![Leaderboard](outputs/leaderboard.png)](leaderboard.py)
 
-### 📊 Stats dashboard — `stats_dashboard.py`
-Analytics dashboard: KPI tiles with ± deltas, a weekly bar chart with a
-highlighted peak, and a donut arc goal-gauge.
-Uses: `rectangle`, `arc`, `donut`, `triangle`, `gradient_text`.
+## [Stats dashboard](stats_dashboard.py)
 
-![stats dashboard](outputs/stats_dashboard.png)
+Change the minutes for each day and the weekly goal. The chart highlights the most active day and draws a progress ring from the same data.
 
-### 🎟️ Event ticket — `event_ticket.py`
-Concert ticket with a detachable stub, dashed perforation, punched notch
-cut-outs, and a procedural QR code.
-Uses: `rectangle`, dashed `line`, notch `ellipse`, `gradient_text`, `DropShadow`.
+[![Stats dashboard](outputs/stats_dashboard.png)](stats_dashboard.py)
 
-![event ticket](outputs/event_ticket.png)
+## [Welcome banner](welcome_banner.py)
 
-### 📈 Crypto ticker — `crypto_ticker.py`
-Fintech price card: gradient coin badge, big price, up/down change pill, and a
-smooth glowing sparkline with a gradient area fill.
-Uses: `line` sparkline, area fill via masked `paste`, `Glow`, `regular_polygon` arrows.
+Fade one side of the landscape with a transparent gradient. `Column` stacks the greeting and member name, and the font shrinks to fit longer names.
 
-![crypto ticker](outputs/crypto_ticker.png)
+[![Welcome banner](outputs/welcome_banner.png)](welcome_banner.py)
 
-### 🌀 Animated GIF — `animated_gif.py`
-Builds a looping orbiting-orbs animation in memory, then uses `GifEditor` to
-stylise **every frame** with queued ops (saturation + Bloom). GifEditor replays
-the queue one decoded frame at a time, so memory stays bounded.
-Uses: `GifEditor`, queued `saturation` + `effect(Bloom)`, `Glow`, `paste`.
+## [Crypto ticker](crypto_ticker.py)
 
-![animated gif](outputs/animated_gif.gif)
+Map evenly spaced sample prices to chart coordinates. Close the line with a gradient polygon to shade the area underneath. The displayed price and percentage change come from the sample data.
 
----
+[![Crypto ticker](outputs/crypto_ticker.png)](crypto_ticker.py)
 
-> All cards are built with the public `easy_pil` API. Swap the procedural avatars
-> for real ones with `Editor.from_url(...)` or `load_image(...)`.
+## [Effects showcase](effects_showcase.py)
+
+Compare Duotone, Glitch, Pixelate, Sketch and Thermal on copies of one photograph. Each caption stays with its image in a `Column`, and `Grid` arranges the six tiles.
+
+[![Effects showcase](outputs/effects_showcase.png)](effects_showcase.py)
+
+## [Quote card](quote_card.py)
+
+Measure the wrapped quote with `measure_text_box()` to center it above the trees. Position the signature relative to `last_text_bbox` so it follows the final line.
+
+[![Quote card](outputs/quote_card.png)](quote_card.py)
+
+## [Animated GIF bonus](animated_gif.py)
+
+Draw the static portrait once, then animate the arcs, stars and highlight over 40 frames. `GifEditor` adds the member name to every frame when saving the two-second loop.
+
+[![Animated GIF](outputs/animated_gif.gif)](animated_gif.py)

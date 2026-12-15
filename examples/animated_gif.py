@@ -1,140 +1,65 @@
-"""Animated "level up" card with GifEditor.
+"""Loop an illustrated level-up badge, then label every frame with GifEditor."""
 
-Draws each frame with Editor: a ring that spins around the avatar, a shine that
-sweeps across the full XP bar, twinkling stars and a pulsing level number.
-Every motion repeats a whole number of times per loop, so the last frame leads
-straight into the first and the GIF loops with no visible restart. The frames
-are saved as a GIF in memory, then ``GifEditor`` adds a border and a label to
-EVERY frame with one call each.
-GIFs hold 256 colors per frame, so the design uses flat colors and sharp shapes.
-Fully self-contained — no external assets.
-"""
-
-import math
 from io import BytesIO
+from math import sin, tau
 from pathlib import Path
 
 from PIL import Image
 
-from easy_pil import Editor, Font, GifEditor
-from easy_pil.canvas import Canvas
+from easy_pil import Canvas, Editor, Font, GifEditor
 
-OUT = Path(__file__).parent / "outputs"
+ROOT = Path(__file__).parent
+OUT = ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
-W, H = 960, 320
-FRAMES = 48  # one full loop
-DURATION = 40  # ms per frame
+FRAMES = 40
+DURATION = 50  # milliseconds per frame
+INK, MINT, GOLD = "#102e30", "#89e0be", "#ffce74"
 
-BG = "#0d0d12"
-PANEL = "#16161f"
-TRACK = "#262634"
-ACCENT = "#a78bfa"
-ACCENT_DARK = "#7c3aed"
-GOLD = "#fde68a"
-SHINE = "#fffbeb"
-TEXT = "#f4f4f5"
-MUTED = "#8b8b9e"
-
-XP_GOAL = 5000
-AV_CX, AV_CY, AV_R = 150, 160, 78
-BAR_X, BAR_Y, BAR_W, BAR_H = 290, 196, 420, 22
-STARS = [
-    (262, 62, 0.0),
-    (808, 54, 1.7),
-    (690, 276, 3.1),
-    (612, 40, 4.4),
-    (70, 52, 2.3),
-    (226, 270, 5.2),
-]
+# Render the static parts once. Use a small palette for the GIF.
+sheet = Editor(ROOT / "assets" / "avatars.jpg")
+side = sheet.image.width // 2
+fox = sheet.crop((0, 0, side, side)).resize((170, 170)).circle_image()
+base = Editor(Canvas((900, 320), color=INK))
+base.paste(fox, (74, 75))
+base.ellipse((60, 61), 198, 198, outline="#2c5350", stroke_width=6)
+base.text((320, 62), "SUMMIT CLUB", Font.montserrat("bold", 20), MINT)
+base.text((315, 108), "Level 48", Font.montserrat("bold", 76), "#fff9ec")
+base.rounded_bar((320, 207), 520, 14, percentage=100, fill=GOLD)
 
 
-def wave(i: int, cycles: int, phase: float = 0.0) -> float:
-    """Return 0..1 that repeats ``cycles`` times per loop, so frame FRAMES == frame 0."""
-    return 0.5 + 0.5 * math.sin(2 * math.pi * cycles * i / FRAMES + phase)
+def frame(index: int) -> Image.Image:
+    """One revolution and two star pulses per loop."""
+    card = base.copy()
+    phase = index / FRAMES
+    angle = 360 * phase
+    for start in (angle, angle + 180):
+        card.arc((60, 61), 198, 198, start, start + 82, fill=GOLD, stroke_width=6)
+    for x, y, offset in [(755, 118, 0), (807, 84, 1), (812, 158, 2)]:
+        radius = 17 + 10 * sin(2 * tau * phase + offset)
+        card.star((x, y), 4, radius, radius / 3, fill=GOLD)
 
-
-def draw_frame(i: int) -> Image.Image:
-    card = Editor(Canvas((W, H), color=BG))
-    card.rectangle((16, 16), W - 32, H - 32, fill=PANEL, radius=22)
-
-    # Avatar: a track ring, an arc that turns once per loop, and a flat disc.
-    ring = AV_R + 16
-    box = (AV_CX - ring, AV_CY - ring)
-    card.ellipse(box, ring * 2, ring * 2, outline=TRACK, stroke_width=8)
-    start = 360 * i / FRAMES
-    card.arc(box, ring * 2, ring * 2, start, start + 110, color=ACCENT, stroke_width=8)
-    card.ellipse((AV_CX - AV_R, AV_CY - AV_R), AV_R * 2, AV_R * 2, fill=ACCENT_DARK)
-    card.text(
-        (AV_CX, AV_CY), "EP", Font.montserrat("bold", 54), color=TEXT, anchor="mm"
-    )
-
-    # Title and name.
-    card.text((BAR_X, 70), "LEVEL UP!", Font.montserrat("bold", 46), color=GOLD)
-    card.text((BAR_X, 130), "player_one", Font.poppins("regular", 26), color=MUTED)
-
-    # Full XP bar with a shine that crosses it once per loop. The shine starts
-    # and ends off the bar, so frame 0 and the last frame match.
-    card.rectangle((BAR_X, BAR_Y), BAR_W, BAR_H, fill=GOLD, radius=BAR_H // 2)
-    band = 60
-    left, right = BAR_X + BAR_H // 2, BAR_X + BAR_W - BAR_H // 2
-    x = left - band + (right - left + band + 240) * i / FRAMES
-    x0, x1 = max(left, x), min(right, x + band)
-    if x1 > x0:
-        card.rectangle((x0, BAR_Y + 4), x1 - x0, BAR_H - 8, fill=SHINE, radius=4)
-    card.text(
-        (BAR_X, BAR_Y + 40),
-        f"{XP_GOAL:,} / {XP_GOAL:,} XP",
-        Font.poppins("regular", 22),
-        color=MUTED,
-    )
-
-    # Level number: a gentle pulse, twice per loop.
-    size = 96 + round(10 * wave(i, 2))
-    card.text(
-        (W - 70, 100), "LEVEL", Font.poppins("bold", 20), color=MUTED, anchor="rs"
-    )
-    card.text(
-        (W - 70, 200), "42", Font.montserrat("bold", size), color=GOLD, anchor="rs"
-    )
-
-    # Stars twinkle twice per loop, each at its own phase.
-    for x, y, phase in STARS:
-        r = 12 * (2 * wave(i, 2, phase) - 1)
-        if r > 2:
-            card.star((x, y), 4, r, r * 0.35, fill=GOLD)
-
+    # Move a highlight along the track. It starts and ends outside the bar.
+    left = round(240 + phase * 620)
+    start, end = max(left, 328), min(left + 72, 832)
+    if end > start:
+        card.line((start, 214), (end, 214), width=6, fill="#fff9ec")
     return card.image.convert("RGB")
 
 
-def build_source() -> BytesIO:
-    """Draw every frame and save them as an in-memory GIF."""
-    frames = [draw_frame(i) for i in range(FRAMES)]
-    buf = BytesIO()
-    frames[0].save(
-        buf, "GIF", save_all=True, append_images=frames[1:], duration=DURATION, loop=0
-    )
-    buf.seek(0)
-    return buf
-
-
-# 1) Draw the animation.
-source = build_source()
-
-# 2) Load it with GifEditor. Each call is stored and runs on every frame at save.
-gif = GifEditor(source)
-gif.add_border(3, ACCENT_DARK)
-gif.text(
-    (W - 40, H - 36),
-    "made with easy-pil",
-    Font.poppins("regular", 16),
-    color=MUTED,
-    anchor="rs",
+frames = [frame(i) for i in range(FRAMES)]
+source = BytesIO()
+frames[0].save(
+    source, "GIF", save_all=True, append_images=frames[1:], duration=DURATION, loop=0
 )
-gif.save(OUT / "animated_gif.gif")
+source.seek(0)
 
-# 3) Also save the first frame as a PNG for viewers that do not animate GIFs.
-with Image.open(OUT / "animated_gif.gif") as im:
-    im.convert("RGBA").save(OUT / "animated_gif_preview.png")
+# GifEditor replays this text operation on every frame during save.
+output = OUT / "animated_gif.gif"
+with GifEditor(source) as animation:
+    animation.text((320, 243), "Nova Sterling", Font.poppins(size=24), MINT)
+    animation.save(output)
 
-print("saved", OUT / "animated_gif.gif", f"({FRAMES} frames)")
+with Image.open(output) as gif:
+    gif.convert("RGBA").save(OUT / "animated_gif_preview.png")
+print("saved", output, f"({FRAMES} frames)")

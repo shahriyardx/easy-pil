@@ -1,98 +1,123 @@
-"""Now-playing music card.
-
-Showcases: an ambient blurred backdrop derived from the album art, a squircle
-album cover with a soft drop shadow, a gradient progress bar, and a clean type
-hierarchy. Fully self-contained — no external assets.
-"""
+"""Make a now-playing card from album artwork and a list of audio levels."""
 
 from pathlib import Path
 
-from easy_pil import ColorOverlay, DropShadow, Editor, Font
-from easy_pil.canvas import Canvas
-from easy_pil.gradient import LinearGradient
+from easy_pil import Canvas, Column, Editor, Font, LinearGradient, Text
 
-OUT = Path(__file__).parent / "outputs"
+ROOT = Path(__file__).parent
+OUT = ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
-W, H = 1000, 420
-ACCENT = "#ffb457"
-ALBUM = LinearGradient(["#f5567b", "#ffb457"], direction="diagonal")
+TITLE, ARTIST = "Night Drive", "Luna Vale"
+ELAPSED, DURATION = 107, 252  # seconds
+PINK = "#ff96b3"
+# Replace these sample peaks with your own normalized audio levels.
+PEAKS = [
+    14,
+    24,
+    45,
+    32,
+    60,
+    78,
+    42,
+    58,
+    21,
+    32,
+    66,
+    54,
+    81,
+    44,
+    28,
+    55,
+    33,
+    29,
+    64,
+    84,
+    54,
+    34,
+    45,
+    18,
+    29,
+    40,
+    58,
+    79,
+    67,
+    23,
+    48,
+    68,
+    43,
+    19,
+    27,
+    52,
+    34,
+    66,
+    76,
+    43,
+    55,
+    31,
+    12,
+    29,
+    45,
+    37,
+    22,
+    13,
+]
 
-# Ambient backdrop: an enlarged, blurred wash of the album colours, dimmed so
-# the foreground text stays crisp.
-ambient = Editor(Canvas((W, H), color=ALBUM)).blur("gaussian", 70)
-card = Editor(Canvas((W, H), color="#0d0d12"))
-card.paste(ambient, (0, 0), opacity=0.5)
-card.effect(ColorOverlay((8, 8, 12), alpha=0.52))
 
-# Album cover: a squircle inset in a padded canvas so its shadow has room.
-art = Editor(Canvas((380, 380), color=(0, 0, 0, 0)))
-art.squircle((40, 40), 300, 300, radius_ratio=0.36, fill=ALBUM)
-art.effect(DropShadow(offset=(0, 18), blur_radius=34, color=(0, 0, 0), alpha=0.55))
-card.paste(art, (20, 20))
+def timestamp(seconds: int) -> str:
+    return f"{seconds // 60}:{seconds % 60:02d}"
 
-TX = 410
 
-# Eyebrow label (letter-spaced by hand) in the accent colour.
-card.text(
-    (TX, 70),
-    "N O W   P L A Y I N G",
-    font=Font.poppins(variant="bold", size=17),
-    color=ACCENT,
-)
-# Title + artist.
-card.text(
-    (TX, 104),
-    "Golden Hour",
-    font=Font.poppins(variant="bold", size=58),
-    color="#ffffff",
-)
-card.text(
-    (TX, 182),
-    "JVKE",
-    font=Font.poppins(variant="light", size=28),
-    color="#b7b7c4",
-)
+# Blur a copy of the cover so the card picks up its colors.
+cover = Editor(ROOT / "assets" / "night-drive.jpg")
+background = cover.copy().resize((1120, 480)).blur("gaussian", 96)
+card = Editor(Canvas((1120, 480), color="#100e20"))
+card.paste(background, (0, 0), opacity=0.36)
 
-# Progress: a slim gradient track with a knob and timestamps.
-BAR_Y = 300
-BAR_W = 440
-pct = 42
-card.rounded_bar(
-    (TX, BAR_Y),
-    BAR_W,
-    8,
-    percentage=100,
-    fill="#2a2a33",
+# Draw the record before its sleeve. Alternating bands suggest vinyl grooves.
+vinyl = Editor(
+    Canvas(
+        (336, 336),
+        color=LinearGradient(
+            ["#090811", "#322d46", "#080713", "#212035", "#080710"],
+            direction="diagonal",
+        ),
+    )
 )
-card.rounded_bar(
-    (TX, BAR_Y),
-    BAR_W,
-    8,
-    percentage=pct,
-    fill=LinearGradient(["#f5567b", "#ffb457"]),
-)
-knob_x = TX + int(BAR_W * pct / 100)
-card.ellipse((knob_x - 8, BAR_Y - 4), 16, 16, fill="#ffffff")
-card.text(
-    (TX, 322),
-    "1:47",
-    font=Font.poppins(variant="regular", size=18),
-    color="#8b8b98",
-)
-card.text(
-    (TX + BAR_W, 322),
-    "4:12",
-    font=Font.poppins(variant="regular", size=18),
-    color="#8b8b98",
-    align="right",
-)
+for inset in range(6, 108, 5):
+    diameter = 336 - 2 * inset
+    vinyl.ellipse((inset, inset), diameter, diameter, outline="#100f1b", stroke_width=2)
+vinyl.ellipse((110, 110), 116, 116, fill=PINK)
+vinyl.ellipse((163, 163), 10, 10, fill="#100e20")
+card.paste(vinyl.circle_image(), (217, 72))
+card.paste(cover.resize((336, 336)).rounded_corners(10, offset=0), (48, 72))
 
-# Play button: accent circle with a triangle glyph.
-btn_cx, btn_cy = TX + BAR_W + 55, BAR_Y + 4
-card.ellipse((btn_cx - 34, btn_cy - 34), 68, 68, fill=ACCENT)
-# Right-pointing triangle (rotate a 3-gon), nudged for optical centering.
-card.regular_polygon((btn_cx + 3, btn_cy), 3, 17, rotation=90, fill="#0d0d12")
+left = 598
+track = Column(
+    Text("NOW PLAYING", Font.montserrat("bold", 19), PINK),
+    Text(
+        TITLE,
+        Font.montserrat("bold", 66),
+        "white",
+        max_width=466,
+        overflow="shrink",
+        min_size=34,
+    ),
+    Text(ARTIST, Font.poppins(size=30), "#e4d6eb"),
+    gap=22,
+)
+card.paste(track, (left, 87))
+
+# Color the played part of the waveform using the playback position.
+for index, height in enumerate(PEAKS):
+    color = PINK if index / len(PEAKS) < ELAPSED / DURATION else "#86748c"
+    card.rectangle(
+        (left + index * 10, 313 - height // 2), 5, height, fill=color, radius=3
+    )
+
+time_font = Font.poppins(size=21)
+card.text((left, 378), timestamp(ELAPSED), time_font, PINK)
+card.text((left + 475, 378), timestamp(DURATION), time_font, "#e4d6eb", align="right")
 
 card.save(OUT / "music_card.png")
 print("saved", OUT / "music_card.png", card.image.size)

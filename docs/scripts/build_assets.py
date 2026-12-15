@@ -137,11 +137,21 @@ def build_wheel(out_dir: Path) -> str:
 
 
 def copy_static(public: Path) -> None:
-    """Copy example outputs, README and logo into ``public``."""
+    """Copy runnable examples, source images, README and logo into ``public``."""
     examples = public / "examples"
     examples.mkdir(parents=True, exist_ok=True)
     for src in (ROOT / "examples" / "outputs").iterdir():
         shutil.copy2(src, examples / src.name)
+    for script in (ROOT / "examples").glob("*.py"):
+        shutil.copy2(script, examples / script.name)
+    for name in (
+        "avatars.jpg",
+        "kyoto.jpg",
+        "lookout.jpg",
+        "night-drive.jpg",
+        "ridge.jpg",
+    ):
+        shutil.copy2(ROOT / "examples" / "assets" / name, examples / name)
     shutil.copy2(ROOT / "README.md", public / "README.md")
     shutil.copy2(
         ROOT / "examples" / "assets" / "easy-pil-logo.png", public / "logo.png"

@@ -1,112 +1,67 @@
-"""Top-players leaderboard.
-
-Showcases: gradient_text header, per-row panels via rounded rectangles,
-medal rank badges, circular avatars, per-row score bars, and a tidy type
-hierarchy. Fully self-contained — no external assets.
-"""
+"""A monthly hiking leaderboard, sorted by distance."""
 
 from pathlib import Path
 
-from easy_pil import Editor, Font
-from easy_pil.canvas import Canvas
-from easy_pil.gradient import LinearGradient, RadialGradient
+from easy_pil import Canvas, Column, Editor, Font, LinearGradient, Row, Text
 
-OUT = Path(__file__).parent / "outputs"
+ROOT = Path(__file__).parent
+OUT = ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
-W, H = 900, 500
-MUTED = "#8b90a6"
-
-card = Editor(
-    Canvas((W, H), color=LinearGradient(["#141428", "#0b0b14"], direction="vertical"))
-)
-
-# Header.
-card.gradient_text(
-    (50, 46),
-    "TOP PLAYERS",
-    Font.poppins(variant="bold", size=40),
-    LinearGradient(["#7f5af0", "#2cb1ff"]),
-)
-card.text(
-    (52, 96),
-    "Season 12  •  Global",
-    font=Font.poppins(variant="light", size=20),
-    color=MUTED,
-)
-
-MEDALS = [
-    LinearGradient(["#f7971e", "#ffd200"]),  # gold
-    LinearGradient(["#bdc3c7", "#e7eaec"]),  # silver
-    LinearGradient(["#b06f42", "#e0a56e"]),  # bronze
+# Portrait index (left to right, top to bottom), member, hikes, kilometers.
+members = [
+    (0, "Nova Sterling", 32, 418),
+    (1, "Kai Rivera", 38, 502),
+    (2, "Mira Chen", 42, 548),
+    (3, "Eli Park", 34, 443),
 ]
-AVATARS = [
-    ["#f6d365", "#fda085"],
-    ["#a1c4fd", "#c2e9fb"],
-    ["#fbc2eb", "#a6c1ee"],
-]
-ROWS = [
-    ("Nova Sterling", "Level 47", 9820, 100),
-    ("Kai Rivera", "Level 44", 8710, 89),
-    ("Mira Chen", "Level 41", 7640, 78),
-]
+members.sort(key=lambda member: member[3], reverse=True)
+best = members[0][3]
 
-row_y = 150
-ROW_H = 96
-for i, (name, sub, score, pct) in enumerate(ROWS):
-    y = row_y + i * (ROW_H + 16)
-    # Row panel — built on its own layer then composited, so the translucent
-    # fill blends over the background instead of overwriting it.
-    panel = Editor(Canvas((W - 100, ROW_H), color=(0, 0, 0, 0)))
-    panel.rectangle((0, 0), W - 100, ROW_H, fill=(255, 255, 255, 16), radius=20)
-    card.paste(panel, (50, y))
+PAPER, MUTED, GOLD = "#fff9ec", "#a4c7bd", "#ffce74"
+DARK = "#102e30"
+sheet = Editor(ROOT / "assets" / "avatars.jpg")
+side = sheet.image.width // 2
 
-    # Rank medal.
-    cy = y + ROW_H // 2
-    card.donut((104, cy), 22, 30, fill=MEDALS[i])
-    card.text(
-        (104, cy),
-        str(i + 1),
-        font=Font.poppins(variant="bold", size=26),
-        color="#ffffff",
-        anchor="mm",
+
+def portrait(index: int) -> Editor:
+    """Crop one avatar without changing the original sheet."""
+    x, y = (index % 2) * side, (index // 2) * side
+    return sheet.copy().crop((x, y, x + side, y + side)).resize((76, 76)).circle_image()
+
+
+def standing(rank: int, index: int, name: str, hikes: int, km: int) -> Editor:
+    row = Editor(Canvas((1000, 112), color=DARK))
+    accent = GOLD if rank == 1 else "#6bc5ac"
+    row.text(
+        (52, 56),
+        f"{rank:02}",
+        Font.montserrat("bold", 28),
+        GOLD if rank == 1 else MUTED,
+        anchor="lm",
     )
-
-    # Avatar.
-    av = Editor(Canvas((64, 64), color=RadialGradient(AVATARS[i])))
-    av.circle_image()
-    card.paste(av, (160, cy - 32))
-
-    # Name + sub.
-    card.text(
-        (244, cy - 20),
-        name,
-        font=Font.poppins(variant="bold", size=26),
-        color="#ffffff",
+    info = Column(
+        Text(name, Font.poppins("bold", 27), PAPER, max_width=295, overflow="ellipsis"),
+        Text(f"{hikes} hikes", Font.poppins(size=20), MUTED),
+        gap=10,
     )
-    card.text(
-        (246, cy + 14),
-        sub,
-        font=Font.poppins(variant="regular", size=16),
-        color=MUTED,
-    )
+    row.paste(Row(portrait(index), info, gap=24, align="center"), (126, 18))
+    row.rounded_bar((550, 50), 230, 12, percentage=100, fill="#29484a")
+    row.rounded_bar((550, 50), 230, 12, percentage=100 * km / best, fill=accent)
+    row.text((948, 56), f"{km} km", Font.montserrat("bold", 28), PAPER, anchor="rm")
+    return row
 
-    # Score bar + value on the right.
-    card.rounded_bar((540, cy - 4), 180, 8, percentage=100, fill="#23232e")
-    card.rounded_bar(
-        (540, cy - 4),
-        180,
-        8,
-        percentage=pct,
-        fill=LinearGradient(["#7f5af0", "#2cb1ff"]),
-    )
-    card.text(
-        (W - 60, cy),
-        f"{score:,}",
-        font=Font.poppins(variant="bold", size=24),
-        color="#e6ebf2",
-        anchor="rm",
-    )
 
-card.save(OUT / "leaderboard.png")
-print("saved", OUT / "leaderboard.png", card.image.size)
+header = Editor(Canvas((1000, 174), color=DARK))
+landscape = Editor(ROOT / "assets" / "lookout.jpg").resize((760, 254))
+header.paste(landscape, (240, -19))
+fade = LinearGradient([(16, 46, 48, 255), (16, 46, 48, 255), (16, 46, 48, 0)])
+header.paste(Canvas((830, 174), color=fade), (0, 0))
+header.text((52, 40), "SUMMIT CLUB   /   JULY", Font.montserrat("bold", 20), GOLD)
+header.text((49, 81), "Trail standings", Font.montserrat("bold", 52), PAPER)
+
+# The column height follows the number of members. Its background fills the gaps.
+rows = [standing(rank, *member) for rank, member in enumerate(members, start=1)]
+board = Column(header, *rows, gap=1, color="#2a4949")
+Editor(board).save(OUT / "leaderboard.png")
+print("saved", OUT / "leaderboard.png", board.size)

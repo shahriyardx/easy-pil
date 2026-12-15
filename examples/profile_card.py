@@ -1,94 +1,77 @@
-"""Profile / rank card.
-
-Showcases: an ambient radial wash, a circular avatar inside a gradient donut
-ring, a gradient level pill, a stat row, and a slim gradient XP bar with a
-knob. Fully self-contained — no external assets.
-"""
+"""A trail club profile with an illustrated cover and a data-driven XP bar."""
 
 from pathlib import Path
 
-from easy_pil import ColorOverlay, Editor, Font
-from easy_pil.canvas import Canvas
-from easy_pil.gradient import LinearGradient, RadialGradient
+from easy_pil import Canvas, Column, Editor, Font, Grid, LinearGradient, Row, Text
 
-OUT = Path(__file__).parent / "outputs"
+ROOT = Path(__file__).parent
+OUT = ROOT / "outputs"
 OUT.mkdir(exist_ok=True)
 
-W, H = 1000, 340
-ACCENT = LinearGradient(["#7f5af0", "#2cb1ff"])
-MUTED = "#8b90a6"
+NAME = "Nova Sterling"
+LEVEL = 47
+XP, GOAL = 7400, 10000
+INK, MUTED, PAPER = "#103638", "#536d6b", "#fcf8ed"
 
-# Ambient wash bleeding in from the top-right, dimmed for contrast.
-ambient = Editor(
-    Canvas((W, H), color=RadialGradient(["#7f5af0", "#0e0e14"], center=(0.85, 0.15)))
-).blur("gaussian", 80)
-card = Editor(Canvas((W, H), color="#0e0e14"))
-card.paste(ambient, (0, 0), opacity=0.6)
-card.effect(ColorOverlay((10, 10, 18), alpha=0.38))
+card = Editor(Canvas((1120, 630), color=PAPER))
+cover = Editor(ROOT / "assets" / "lookout.jpg").resize((1120, 374))
+card.paste(cover.crop((0, 30, 1120, 280)), (0, 0))
 
-# Avatar: gradient donut ring with a circular avatar seated inside it.
-AV_CX, AV_CY = 140, 170
-card.donut((AV_CX, AV_CY), 96, 105, fill=ACCENT)
-avatar = Editor(Canvas((184, 184), color=RadialGradient(["#f6d365", "#fda085"])))
-avatar.circle_image()
-card.paste(avatar, (AV_CX - 92, AV_CY - 92))
+# Each quadrant of the portrait sheet is a separate square avatar.
+sheet = Editor(ROOT / "assets" / "avatars.jpg")
+side = sheet.image.width // 2
+avatar = sheet.crop((0, 0, side, side)).resize((188, 188)).circle_image()
+card.ellipse((52, 144), 206, 206, fill=PAPER)
+card.paste(avatar, (61, 153))
 
-TX = 285
-
-# Name + handle.
-card.text(
-    (TX, 66),
-    "Nova Sterling",
-    font=Font.poppins(variant="bold", size=46),
-    color="#ffffff",
+name = Text(
+    NAME,
+    Font.montserrat("bold", 48),
+    INK,
+    max_width=540,
+    overflow="shrink",
+    min_size=26,
 )
-card.text(
-    (TX, 128),
-    "@novasterling",
-    font=Font.poppins(variant="light", size=24),
-    color=MUTED,
+handle = Text("@novasterling", Font.poppins(size=24), MUTED)
+card.paste(Column(name, handle, gap=12), (284, 278))
+
+# The level badge grows with the number of digits.
+badge = Row(
+    Text(f"LEVEL  {LEVEL}", Font.poppins("bold", 21), PAPER), padding=17, color=INK
 )
+card.paste(Editor(badge).rounded_corners(22, offset=0), (1060 - badge.size[0], 287))
 
-# Level pill.
-PILL_Y = 178
-card.rectangle((TX, PILL_Y), 138, 40, fill=ACCENT, radius=20)
+stats = [
+    ("Club rank", "#4"),
+    ("Hikes", "32"),
+    ("Distance", "418 km"),
+    ("Summits", "14"),
+]
+# Give each stat the same width so long values don't move the next column.
+cells = []
+for label, value in stats:
+    cell = Editor(Canvas((250, 84)))
+    cell.text((0, 10), label, Font.poppins(size=22), MUTED)
+    cell.text((0, 44), value, Font.montserrat("bold", 36), INK)
+    cells.append(cell)
+card.line((60, 388), (1060, 388), fill="#dadfd3", width=2)
+card.paste(Grid(*cells, columns=4), (60, 412))
+
+card.text((60, 523), f"{XP:,} / {GOAL:,} XP", Font.poppins("bold", 22), INK)
 card.text(
-    (TX + 69, PILL_Y + 20),
-    "LEVEL 47",
-    font=Font.poppins(variant="bold", size=17),
-    color="#ffffff",
-    anchor="mm",
+    (1060, 523),
+    f"{GOAL - XP:,} XP to level {LEVEL + 1}",
+    Font.poppins(size=22),
+    MUTED,
+    align="right",
 )
-
-# Stat row on the right.
-stats = [("RANK", "#4"), ("GAMES", "312"), ("WIN RATE", "68%")]
-for i, (label, value) in enumerate(stats):
-    sx = 560 + i * 150
-    card.text(
-        (sx, PILL_Y - 6),
-        value,
-        font=Font.poppins(variant="bold", size=34),
-        color="#ffffff",
-    )
-    card.text(
-        (sx, PILL_Y + 34),
-        label,
-        font=Font.poppins(variant="regular", size=14),
-        color=MUTED,
-    )
-
-# Slim XP bar with a knob.
-BAR_X, BAR_Y, BAR_W = TX, 268, W - TX - 50
-pct = 74
-card.rounded_bar((BAR_X, BAR_Y), BAR_W, 10, percentage=100, fill="#23232e")
-card.rounded_bar((BAR_X, BAR_Y), BAR_W, 10, percentage=pct, fill=ACCENT)
-knob_x = BAR_X + int(BAR_W * pct / 100)
-card.ellipse((knob_x - 9, BAR_Y - 4), 18, 18, fill="#ffffff")
-card.text(
-    (BAR_X, BAR_Y + 22),
-    "7,400 / 10,000 XP",
-    font=Font.poppins(variant="regular", size=16),
-    color=MUTED,
+card.rounded_bar((60, 565), 1000, 16, percentage=100, fill="#e5e6d9")
+card.rounded_bar(
+    (60, 565),
+    1000,
+    16,
+    percentage=100 * XP / GOAL,
+    fill=LinearGradient(["#0e8075", "#52b98e"]),
 )
 
 card.save(OUT / "profile_card.png")

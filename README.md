@@ -28,6 +28,12 @@ editor.text((10, 10), "Hello World")
 editor.save("output.png")
 ```
 
+## Example gallery
+
+[![Easy PIL examples including a weather forecast, music player, profile card, concert ticket, charts, and an animated level badge](https://raw.githubusercontent.com/shahriyardx/easy-pil/master/examples/assets/examples-collage.webp)](https://github.com/shahriyardx/easy-pil/tree/master/examples)
+
+[View the Python scripts and source images](https://github.com/shahriyardx/easy-pil/tree/master/examples)
+
 ## Effects System
 
 Apply 38+ effects using the unified `effect()` method with `Effect` classes:

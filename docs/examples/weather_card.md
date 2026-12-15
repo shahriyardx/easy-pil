@@ -1,9 +1,13 @@
 # Weather card
 
-A weather widget with a sky gradient, weather icons drawn from basic shapes and a row of five forecast tiles.
+Set the daily highs, lows and conditions in `forecast`. Each day uses a fixed-width cell, and `Row` centers the temperatures under icons drawn with shapes and a gradient mask.
 
 ![Weather card](/examples/weather_card.png)
 
-Run it with `python examples/weather_card.py`. The image is saved to `examples/outputs/`.
+If you copy the script, save [kyoto.jpg](/examples/kyoto.jpg) in an `assets/` folder beside it.
+
+Run `python examples/weather_card.py` from the repository root. The script writes `examples/outputs/weather_card.png`.
+
+<a href="./weather_card.py" download>Download weather_card.py</a>
 
 <<< ../../examples/weather_card.py
