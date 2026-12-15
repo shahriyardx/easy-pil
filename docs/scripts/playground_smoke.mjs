@@ -21,7 +21,7 @@ py.registerJsModule("_playground", {
 })
 await py.runPythonAsync(`
 import micropip
-await micropip.install(["typing-extensions", "requests", "aiohttp"])
+await micropip.install(["typing-extensions", "requests", "aiohttp", "emoji>=2.15", "graphemeu>=0.11"])
 await micropip.install("emfs:/tmp/${manifest.wheel}", deps=False)
 `)
 py.runPython(setup)

@@ -20,7 +20,7 @@ async function boot(manifestUrl: string, samplesUrl: string) {
   py.globals.set("_wheel_url", new URL(manifest.wheel, manifestUrl).href)
   await py.runPythonAsync(`
 import micropip
-await micropip.install(["typing-extensions", "requests", "aiohttp"])
+await micropip.install(["typing-extensions", "requests", "aiohttp", "emoji>=2.15", "graphemeu>=0.11"])
 await micropip.install(_wheel_url, deps=False)
 `)
   py.FS.mkdirTree("/samples")

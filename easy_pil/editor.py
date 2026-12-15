@@ -19,6 +19,8 @@ from PIL import (
 )
 from PIL.Image import Image
 
+from ._emoji import EmojiSource
+from ._text_layout import Align, Overflow, dimensions, single_line, text_block
 from ._nputil import as_rgba, from_array
 from .canvas import Canvas, Color
 from .effect import Effect
@@ -401,9 +403,12 @@ class Editor:
         anchor: str | None = None,
         stroke_width: int | None = None,
         stroke_fill: Color = "black",
+        *,
+        emoji: EmojiSource = False,
     ) -> Editor:
         """
-        Draw text into image.
+        Draw text into image. Enable emoji for cached Unicode and Discord
+        artwork, or supply a mapping of emoji to local Pillow images.
 
         Parameters
         ----------
@@ -432,6 +437,17 @@ class Editor:
 
         anchors = {"left": "lt", "center": "mt", "right": "rt"}
         effective_anchor = anchor if anchor else anchors[align]
+
+        if emoji:
+            block = single_line(
+                text,
+                font,
+                stroke_width or 0,
+                emoji,
+                effective_anchor,
+            )
+            self.last_text_bbox = block.draw(self.image, position, color, stroke_fill)
+            return self
 
         draw = ImageDraw.Draw(self.image)
 
@@ -463,6 +479,19 @@ class Editor:
         )
 
         return self
+
+    def measure_text(
+        self,
+        text: str,
+        font: ImageFont.FreeTypeFont | Font | None = None,
+        *,
+        stroke_width: int | None = None,
+        emoji: EmojiSource = False,
+    ) -> tuple[int, int]:
+        """Return one line's dimensions without drawing or fetching emoji."""
+        if isinstance(font, Font):
+            font = font.font
+        return dimensions(single_line(text, font, stroke_width or 0, emoji, "lt").bbox)
 
     def rich_text(
         self,
@@ -498,13 +527,10 @@ class Editor:
             anchor = {"left": "lt", "center": "lt", "right": "lt"}[align]
 
         if align in ("right", "center"):
-            total_width = 0
-
-            for index, t in enumerate(texts):
-                if space_separated and index != len(texts) - 1:
-                    total_width += t.font.getlength(t.text + " ")
-                else:
-                    total_width += t.font.getlength(t.text)
+            total_width = sum(
+                part._advance(space_separated and index < len(texts) - 1)
+                for index, part in enumerate(texts)
+            )
 
             if align == "right":
                 position = (int(position[0] - total_width), int(position[1]))
@@ -521,15 +547,15 @@ class Editor:
             color = text.color
             seg_anchor = text.anchor if text.anchor else anchor
 
-            if space_separated:
-                width = font.getlength(sentence + " ")
+            width = text._advance(space_separated)
+            if text.emoji:
+                block = single_line(sentence, font, 0, text.emoji, seg_anchor)
+                seg_bboxes.append(block.draw(self.image, position, color, "black"))
             else:
-                width = font.getlength(sentence)
-
-            draw.text(position, sentence, color, font=font, anchor=seg_anchor)
-            seg_bboxes.append(
-                draw.textbbox(position, sentence, font=font, anchor=seg_anchor),
-            )
+                draw.text(position, sentence, color, font=font, anchor=seg_anchor)
+                seg_bboxes.append(
+                    draw.textbbox(position, sentence, font=font, anchor=seg_anchor)
+                )
             position = (int(position[0] + width), int(position[1]))
 
         if seg_bboxes:
@@ -567,121 +593,64 @@ class Editor:
         font: ImageFont.FreeTypeFont | Font,
         *,
         color: Color = "black",
-        align: Literal["left", "center", "right"] = "left",
+        align: Align = "left",
         max_width: float | None = None,
         line_spacing: int = 4,
         stroke_width: int | None = None,
         stroke_fill: Color = "black",
+        max_lines: int | None = None,
+        overflow: Overflow | None = None,
+        min_size: int = 1,
+        emoji: EmojiSource = False,
     ) -> Editor:
+        """Wrap text to a width and optionally limit the number of lines.
+
+        An explicit overflow mode defaults to one line. Shrinking uses the
+        largest size that fits, then falls back to ellipsis at min_size.
         """
-        Draw text wrapped to fit inside a bounding box.
-
-        Parameters
-        ----------
-        position : Tuple[float, float]
-            Position to draw text (top-left).
-        text : str
-            Text to draw.
-        font : Union[ImageFont.FreeTypeFont, Font]
-            Font used for text.
-        color : Color, optional
-            Color of the font, by default "black"
-        align : Literal["left", "center", "right"], optional
-            Align text, by default "left"
-        max_width : float, optional
-            Max width before wrapping. Defaults to image width.
-        line_spacing : int, optional
-            Extra spacing between lines, by default 4
-        stroke_width : int, optional
-            Stroke width, by default None
-        stroke_fill : Color, optional
-            Stroke color, by default "black"
-
-        """
-        if isinstance(font, Font):
-            font = font.font
-
-        if max_width is None:
-            max_width = float(self.image.width)
-
-        draw = ImageDraw.Draw(self.image)
-        x, y = position
-        line = ""
-        drawn_bboxes = []
-
-        for word in text.split():
-            test_line = f"{line} {word}".strip()
-            w = font.getlength(test_line)
-
-            if w > max_width and line:
-                if align == "center":
-                    cx = x + (max_width - font.getlength(line)) / 2
-                elif align == "right":
-                    cx = x + max_width - font.getlength(line)
-                else:
-                    cx = float(x)
-
-                if stroke_width:
-                    draw.text(
-                        (cx, y),
-                        line,
-                        color,
-                        font=font,
-                        stroke_width=stroke_width,
-                        stroke_fill=stroke_fill,
-                    )
-                else:
-                    draw.text((cx, y), line, color, font=font)
-                drawn_bboxes.append(
-                    draw.textbbox(
-                        (cx, y),
-                        line,
-                        font=font,
-                        stroke_width=stroke_width or 0,
-                    ),
-                )
-                y += font.getbbox(line)[3] + line_spacing
-                line = word
-            else:
-                line = test_line
-
-        if line:
-            if align == "center":
-                cx = x + (max_width - font.getlength(line)) / 2
-            elif align == "right":
-                cx = x + max_width - font.getlength(line)
-            else:
-                cx = float(x)
-
-            if stroke_width:
-                draw.text(
-                    (cx, y),
-                    line,
-                    color,
-                    font=font,
-                    stroke_width=stroke_width,
-                    stroke_fill=stroke_fill,
-                )
-            else:
-                draw.text((cx, y), line, color, font=font)
-            drawn_bboxes.append(
-                draw.textbbox(
-                    (cx, y),
-                    line,
-                    font=font,
-                    stroke_width=stroke_width or 0,
-                ),
-            )
-
-        if drawn_bboxes:
-            self.last_text_bbox = (
-                int(min(b[0] for b in drawn_bboxes)),
-                int(min(b[1] for b in drawn_bboxes)),
-                int(max(b[2] for b in drawn_bboxes)),
-                int(max(b[3] for b in drawn_bboxes)),
-            )
-
+        block = text_block(
+            text,
+            font,
+            self.image.width if max_width is None else max_width,
+            align=align,
+            line_spacing=line_spacing,
+            stroke_width=stroke_width,
+            max_lines=max_lines,
+            overflow=overflow,
+            min_size=min_size,
+            emoji=emoji,
+        )
+        self.last_text_bbox = block.draw(self.image, position, color, stroke_fill)
         return self
+
+    def measure_text_box(
+        self,
+        text: str,
+        font: ImageFont.FreeTypeFont | Font,
+        *,
+        align: Align = "left",
+        max_width: float | None = None,
+        line_spacing: int = 4,
+        stroke_width: int | None = None,
+        max_lines: int | None = None,
+        overflow: Overflow | None = None,
+        min_size: int = 1,
+        emoji: EmojiSource = False,
+    ) -> tuple[int, int]:
+        """Measure wrapped text with the same layout rules as text_box."""
+        block = text_block(
+            text,
+            font,
+            self.image.width if max_width is None else max_width,
+            align=align,
+            line_spacing=line_spacing,
+            stroke_width=stroke_width,
+            max_lines=max_lines,
+            overflow=overflow,
+            min_size=min_size,
+            emoji=emoji,
+        )
+        return dimensions(block.bbox)
 
     def markdown(
         self,

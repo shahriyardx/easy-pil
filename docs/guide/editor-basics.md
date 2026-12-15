@@ -148,3 +148,23 @@ strip = Editor(Canvas((1, 1)))
 strip.compose([original, gray], direction="horizontal", spacing=16)
 strip.save("strip.png")
 ```
+
+## Rows, columns and grids
+
+Group an avatar and two labels with a [Row](/api/editor#row) and [Column](/api/editor#column). The layout sizes itself to the contents. Paste the whole group at one position or use it as the source for another editor.
+
+```python
+from easy_pil import Canvas, Column, Editor, Font, Grid, Row, Text
+
+avatar = Editor("avatar.png").resize((72, 72)).circle_image()
+labels = Column(
+    Text("Mina", Font.poppins("bold", 26), max_width=200, overflow="ellipsis"),
+    Text("Level 18", Font.poppins(size=18), color="#555555"),
+    gap=8,
+)
+profile = Row(avatar, labels, gap=16, padding=12, align="center")
+card = Editor(Canvas((360, 140), color="white"))
+card.paste(profile, "center")
+sheet = Grid(card, card, card, columns=2, gap=12, padding=12, color="#eeeeee")
+Editor(sheet).save("profiles.png")
+```

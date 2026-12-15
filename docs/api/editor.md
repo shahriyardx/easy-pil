@@ -279,6 +279,32 @@ Paste image into editor.
 | `position` | `tuple[int, int] \| str` | — | Position to paste. Either pixel coords, or an anchor keyword: "center", "top-left", "top-right", "bottom-left", "bottom-right", "top", "bottom", "left", "right". |
 | `opacity` | `float` | `1.0` | Opacity of pasted image (0.0-1.0). |
 
+### Row
+
+```py
+Row(*items, gap=0, padding=0, align="start", color=0)
+```
+
+Arrange items horizontally. Each item can be a `Canvas`, `Editor`, Pillow image, [Text](/api/text) label or another layout. The layout takes a snapshot of its children when constructed. Use its `size` and `image` like any other canvas, pass it to `Editor`, or paste it at an anchor.
+
+`gap` sets the pixels between items. `padding` sets the pixels around the group. Both must be non-negative. `align` places shorter items at the top (`"start"`), middle (`"center"`) or bottom (`"end"`). The background defaults to transparent and accepts a color or gradient.
+
+### Column
+
+```py
+Column(*items, gap=0, padding=0, align="start", color=0)
+```
+
+Stack items vertically. The arguments match [Row](#row). Alignment places narrower items at the left, center or right.
+
+### Grid
+
+```py
+Grid(*items, columns, gap=0, padding=0, align="start", color=0)
+```
+
+Fill rows from left to right with up to `columns` items per row. Each column takes the width of its widest item and each row the height of its tallest item. Alignment applies on both axes. All layouts require at least one item.
+
 ### blend
 
 ```py
@@ -340,7 +366,7 @@ Add a border around the image.
 ### text
 
 ```py
-text(position: tuple[float, float], text: str, font: ImageFont.FreeTypeFont | Font | None = None, color: Color = "black", align: Literal['left', 'center', 'right'] = "left", anchor: str | None = None, stroke_width: int | None = None, stroke_fill: Color = "black") -> Editor
+text(position: tuple[float, float], text: str, font: ImageFont.FreeTypeFont | Font | None = None, color: Color = "black", align: Literal['left', 'center', 'right'] = "left", anchor: str | None = None, stroke_width: int | None = None, stroke_fill: Color = "black", *, emoji=False) -> Editor
 ```
 
 Draw text into image.
@@ -355,6 +381,16 @@ Draw text into image.
 | `anchor` | `str \| None` | `None` | Pillow text anchor (e.g. "mm" for middle-middle). Overrides align if set. |
 | `stroke_width` | `int \| None` | `None` | Width of the text outline. No outline when `None`. |
 | `stroke_fill` | `Color` | `"black"` | Color of the stroke, if any stroke is applied to the text. |
+
+Set `emoji=True` to draw Unicode and Discord emoji as color images. You can also pass a mapping from complete emoji strings to Pillow images for local rendering. See [Emoji](/guide/text-and-fonts#emoji).
+
+### measure_text
+
+```py
+measure_text(text, font=None, *, stroke_width=None, emoji=False) -> tuple[int, int]
+```
+
+Return the width and height of one line in pixels. Measurement leaves the image and the previous text bounds intact and skips emoji downloads.
 
 ### centered_text
 
@@ -398,7 +434,7 @@ Backward-compatible alias for `rich_text`.
 ### text_box
 
 ```py
-text_box(position: tuple[float, float], text: str, font: ImageFont.FreeTypeFont | Font, *, color: Color = "black", align: Literal['left', 'center', 'right'] = "left", max_width: float | None = None, line_spacing: int = 4, stroke_width: int | None = None, stroke_fill: Color = "black") -> Editor
+text_box(position: tuple[float, float], text: str, font: ImageFont.FreeTypeFont | Font, *, color: Color = "black", align: Literal['left', 'center', 'right'] = "left", max_width: float | None = None, line_spacing: int = 4, stroke_width: int | None = None, stroke_fill: Color = "black", max_lines=None, overflow=None, min_size=1, emoji=False) -> Editor
 ```
 
 Draw text wrapped to fit inside a bounding box.
@@ -414,6 +450,20 @@ Draw text wrapped to fit inside a bounding box.
 | `line_spacing` | `int` | `4` | Extra spacing between lines. |
 | `stroke_width` | `int \| None` | `None` | Stroke width. |
 | `stroke_fill` | `Color` | `"black"` | Stroke color. |
+| `max_lines` | `int` | `None` | Maximum visible lines. A line limit alone clips excess lines. |
+| `overflow` | `str` | `None` | `"clip"`, `"ellipsis"` or `"shrink"`. Choosing a mode defaults to one line. |
+| `min_size` | `int` | `1` | Smallest font size for shrinking. If text still overflows, use an ellipsis. |
+| `emoji` | `bool` or mapping | `False` | Same emoji sources as [text](#text). |
+
+When a line limit, an overflow mode or emoji rendering is enabled, explicit newlines start new lines. Long words can wrap between grapheme clusters. A single character or ellipsis wider than the entire box is omitted.
+
+### measure_text_box
+
+```py
+measure_text_box(text, font, *, align="left", max_width=None, line_spacing=4, stroke_width=None, max_lines=None, overflow=None, min_size=1, emoji=False) -> tuple[int, int]
+```
+
+Return the width and height of the rendered content using the same layout as [text_box](#text-box). Like [measure_text](#measure-text), this leaves the image and previous text bounds intact.
 
 ### markdown
 

@@ -50,6 +50,7 @@ from .effect import (
 from .font import Font
 from .gif_editor import GifEditor
 from .gradient import LinearGradient, RadialGradient
+from .layout import Column, Grid, Row
 from .text import Text
 from .utils import load_image, load_image_async, run_in_executor
 
@@ -63,6 +64,7 @@ __all__ = [
     "Cartoon",
     "ChromaticAberration",
     "ColorOverlay",
+    "Column",
     "Contour",
     "Dither",
     "DropShadow",
@@ -78,6 +80,7 @@ __all__ = [
     "Glow",
     "Gradient",
     "Grayscale",
+    "Grid",
     "Halftone",
     "Invert",
     "Kaleidoscope",
@@ -92,6 +95,7 @@ __all__ = [
     "RadialGradient",
     "Ripple",
     "Scanlines",
+    "Row",
     "Sepia",
     "Sharpen",
     "Sketch",

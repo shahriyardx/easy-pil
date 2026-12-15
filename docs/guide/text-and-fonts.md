@@ -96,6 +96,46 @@ editor.text_box((20, 20), quote, Font.poppins(size=26), color="black", max_width
 editor.save("box.png")
 ```
 
+## Limit text and measure it
+
+Use `overflow="ellipsis"` for a long name, `"clip"` to stop at the last visible line or `"shrink"` to reduce the font size. Set `max_lines` to allow more than one line. If shrinking reaches `min_size` and the text still needs more room, the final line ends with an ellipsis.
+
+```python
+from easy_pil import Canvas, Editor, Font
+
+editor = Editor(Canvas((360, 140), color="white"))
+font = Font.poppins("bold", 32)
+name = "A guest with a very long display name"
+options = dict(max_width=320, max_lines=2, overflow="shrink", min_size=18)
+width, height = editor.measure_text_box(name, font, **options)
+editor.text_box((20, 10), name, font, **options)
+assert editor.last_text_size == (width, height)
+editor.save("name.png")
+```
+
+## Emoji
+
+Set `emoji=True` on `text`, `text_box` or a `Text` label. The first draw fetches Unicode artwork from jsDelivr and custom Discord icons from Discord's CDN. Only the emoji code points or Discord ID are sent. Up to 256 successful downloads are cached in memory. Animated Discord tags use a static frame. A missing download draws an outlined square. Measurement works offline.
+
+```py
+editor.text((20, 20), "Welcome 👋🏽", Font.poppins(size=32), emoji=True)
+```
+
+For offline rendering, supply a dictionary with one Pillow image per emoji or complete Discord tag. Unmapped characters use the selected font.
+
+```python
+from PIL import Image
+from easy_pil import Canvas, Editor, Font
+
+editor = Editor(Canvas((380, 90), color="white"))
+with Image.open("avatar.png") as badge:
+    editor.text((16, 20), "Winner <:badge:123>", Font.poppins(size=32),
+                emoji={"<:badge:123>": badge})
+editor.save("winner.png")
+```
+
+Unicode artwork comes from [Twemoji by Twitter and contributors](https://github.com/jdecked/twemoji), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Markdown text
 
 [`markdown`](/api/editor#markdown) draws text with markdown marks and wraps it to `max_width`:
